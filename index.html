@@ -1,0 +1,2319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APEX — Life Intelligence System</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&family=IBM+Plex+Mono:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #080808;
+  --surface:   #101010;
+  --s2:        #181818;
+  --s3:        #222222;
+  --s4:        #2C2C2C;
+  --border:    rgba(255,255,255,0.07);
+  --border2:   rgba(255,255,255,0.13);
+  --text:      #E8E4DE;
+  --text2:     #7A756F;
+  --text3:     #3E3B38;
+  --gold:      #C9A76B;
+  --gold-dim:  rgba(201,167,107,0.12);
+  --gold-line: rgba(201,167,107,0.35);
+  --danger:    #C0594A;
+  --success:   #7A9E7E;
+  --f: 'Cormorant Garamond', Georgia, serif;
+  --s: 'DM Sans', sans-serif;
+  --m: 'IBM Plex Mono', monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{font-size:14px;}
+body{
+  font-family:var(--s);
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+  cursor:default;
+}
+::selection{background:var(--gold-dim);color:var(--gold);}
+::-webkit-scrollbar{width:3px;height:3px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--s4);}
+
+/* ═══════════════════════════════════ HEADER */
+.hdr{
+  position:fixed;top:0;left:0;right:0;z-index:90;
+  height:52px;
+  background:rgba(8,8,8,0.96);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;
+  padding:0 28px;
+  gap:0;
+  backdrop-filter:blur(20px);
+}
+.logo{
+  font-family:var(--f);
+  font-size:22px;
+  font-weight:300;
+  letter-spacing:8px;
+  color:var(--text);
+  text-transform:uppercase;
+  margin-right:48px;
+  flex-shrink:0;
+}
+.logo span{color:var(--gold);}
+.pillar-nav{
+  display:flex;
+  gap:0;
+  flex:1;
+  border-left:1px solid var(--border);
+  border-right:1px solid var(--border);
+}
+.pillar-btn{
+  background:none;border:none;
+  color:var(--text2);
+  font-family:var(--m);
+  font-size:10px;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  padding:0 28px;
+  height:52px;
+  cursor:pointer;
+  position:relative;
+  transition:color 0.3s;
+  border-right:1px solid var(--border);
+}
+.pillar-btn:last-child{border-right:none;}
+.pillar-btn::after{
+  content:'';
+  position:absolute;bottom:0;left:0;right:0;
+  height:2px;background:var(--gold);
+  transform:scaleX(0);
+  transition:transform 0.3s;
+}
+.pillar-btn.active{color:var(--text);}
+.pillar-btn.active::after{transform:scaleX(1);}
+.pillar-btn:hover{color:var(--text);}
+
+.hdr-right{
+  display:flex;align-items:center;gap:20px;margin-left:auto;
+}
+.month-nav{
+  display:flex;align-items:center;gap:16px;
+}
+.mnav-btn{
+  background:none;border:none;color:var(--text2);
+  font-family:var(--m);font-size:11px;cursor:pointer;
+  padding:4px 8px;transition:color 0.2s;
+}
+.mnav-btn:hover{color:var(--gold);}
+.month-display{
+  font-family:var(--f);font-size:16px;font-weight:300;
+  letter-spacing:3px;color:var(--text);
+  min-width:200px;text-align:center;
+}
+.analytics-btn{
+  background:none;
+  border:1px solid var(--border2);
+  color:var(--text2);
+  font-family:var(--m);font-size:9px;
+  letter-spacing:3px;text-transform:uppercase;
+  padding:7px 16px;cursor:pointer;
+  transition:all 0.2s;
+}
+.analytics-btn:hover{border-color:var(--gold-line);color:var(--gold);}
+
+/* ═══════════════════════════════════ LAYOUT */
+.app{
+  display:grid;
+  grid-template-columns:1fr 320px;
+  min-height:100vh;
+  padding-top:52px;
+}
+.cal-section{
+  padding:28px 28px 28px 28px;
+  border-right:1px solid var(--border);
+  overflow-y:auto;
+  max-height:calc(100vh - 52px);
+}
+.sidebar{
+  overflow-y:auto;
+  max-height:calc(100vh - 52px);
+  scrollbar-width:none;
+}
+.sidebar::-webkit-scrollbar{display:none;}
+
+/* ═══════════════════════════════════ KPI STRIP */
+.kpi-strip{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:1px;
+  background:var(--border);
+  border:1px solid var(--border);
+  margin-bottom:24px;
+}
+.kpi-cell{
+  background:var(--surface);
+  padding:14px 16px;
+  transition:background 0.2s;
+}
+.kpi-cell:hover{background:var(--s2);}
+.kpi-label{
+  font-family:var(--m);font-size:8px;letter-spacing:2px;
+  text-transform:uppercase;color:var(--text3);margin-bottom:8px;
+}
+.kpi-val{
+  font-family:var(--f);font-size:22px;font-weight:300;
+  color:var(--text);line-height:1;margin-bottom:3px;
+}
+.kpi-val.gold{color:var(--gold);}
+.kpi-val.danger{color:var(--danger);}
+.kpi-val.success{color:var(--success);}
+.kpi-sub{font-size:10px;color:var(--text3);font-family:var(--m);}
+
+/* ═══════════════════════════════════ FREEDOM BAR */
+.freedom-wrap{
+  border:1px solid var(--border);
+  padding:16px 20px;
+  margin-bottom:22px;
+  position:relative;
+}
+.freedom-label{
+  font-family:var(--m);font-size:8px;letter-spacing:3px;
+  text-transform:uppercase;color:var(--text3);margin-bottom:10px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.freedom-label span{color:var(--gold);}
+.bar-track{
+  width:100%;height:2px;
+  background:var(--s3);
+  position:relative;margin-bottom:6px;
+}
+.bar-fill{
+  height:100%;background:var(--gold);
+  transition:width 0.6s ease;
+  position:relative;
+}
+.bar-markers{
+  display:flex;justify-content:space-between;
+  font-family:var(--m);font-size:8px;color:var(--text3);
+}
+.bar-markers .target{color:var(--gold);}
+.freedom-meta{
+  display:flex;gap:24px;margin-top:10px;flex-wrap:wrap;
+}
+.fm-item{font-family:var(--m);font-size:9px;color:var(--text3);}
+.fm-item b{color:var(--text2);font-weight:600;}
+
+/* ═══════════════════════════════════ CALENDAR GRID */
+.cal-hdr-row{
+  display:grid;grid-template-columns:repeat(7,1fr);
+  margin-bottom:6px;
+}
+.cal-dow{
+  font-family:var(--m);font-size:8px;letter-spacing:2px;
+  text-transform:uppercase;color:var(--text3);
+  text-align:center;padding:6px 0;
+}
+.cal-grid{
+  display:grid;grid-template-columns:repeat(7,1fr);
+  gap:1px;background:var(--border);
+  border:1px solid var(--border);
+}
+.cal-day{
+  background:var(--surface);
+  min-height:92px;
+  padding:10px 10px 8px;
+  cursor:pointer;
+  position:relative;
+  transition:background 0.15s;
+  overflow:hidden;
+}
+.cal-day:hover{background:var(--s2);}
+.cal-day.empty{background:var(--bg);cursor:default;}
+.cal-day.empty:hover{background:var(--bg);}
+.cal-day.is-today{background:var(--s2);}
+.cal-day.is-today .day-num{color:var(--gold);}
+.cal-day.freedom-z{background:rgba(201,167,107,0.03);}
+.cal-day.has-overdue{background:rgba(192,89,74,0.05);}
+
+.day-num{
+  font-family:var(--f);
+  font-size:18px;font-weight:300;
+  color:var(--text2);
+  line-height:1;margin-bottom:6px;
+}
+.today-tick{
+  position:absolute;top:8px;right:8px;
+  width:5px;height:5px;border-radius:50%;
+  background:var(--gold);
+}
+.freedom-mark{
+  position:absolute;top:8px;right:8px;
+  font-family:var(--m);font-size:7px;
+  color:var(--gold);letter-spacing:1px;
+  opacity:0.6;
+}
+.day-finance-tag{
+  font-family:var(--m);font-size:9px;
+  color:var(--success);margin-bottom:3px;
+}
+.day-bill-tag{
+  font-family:var(--m);font-size:9px;
+  color:var(--danger);margin-bottom:2px;
+  display:block;
+}
+.day-indicators{
+  position:absolute;bottom:6px;left:10px;
+  display:flex;gap:5px;align-items:center;
+}
+.ind{
+  width:6px;height:6px;
+  border:1px solid var(--text3);
+  transition:all 0.2s;
+}
+.ind.filled{background:var(--text2);border-color:var(--text2);}
+.ind.gold-fill{background:var(--gold);border-color:var(--gold);}
+.ind.circle{border-radius:50%;}
+.ind.diamond{transform:rotate(45deg);border-radius:0;}
+
+/* ═══════════════════════════════════ SIDEBAR */
+.sb-panel{
+  padding:24px 22px;
+  border-bottom:1px solid var(--border);
+}
+.sb-panel:last-child{border-bottom:none;}
+.sb-title{
+  font-family:var(--m);font-size:8px;
+  letter-spacing:3px;text-transform:uppercase;
+  color:var(--text3);margin-bottom:18px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.sb-title .tag{
+  font-size:8px;letter-spacing:1px;
+  color:var(--gold);border:1px solid var(--gold-line);
+  padding:2px 7px;
+}
+
+/* ═══════════════════════════════════ FORM ELEMENTS */
+.field-group{margin-bottom:16px;}
+.field-label{
+  font-family:var(--m);font-size:8px;letter-spacing:2px;
+  text-transform:uppercase;color:var(--text3);
+  display:block;margin-bottom:6px;
+}
+.field-input{
+  background:none;border:none;
+  border-bottom:1px solid var(--border2);
+  color:var(--text);
+  font-family:var(--m);font-size:12px;
+  padding:7px 0;width:100%;outline:none;
+  transition:border-color 0.2s;
+}
+.field-input:focus{border-bottom-color:var(--gold);}
+.field-input::placeholder{color:var(--text3);}
+.field-input option{background:var(--s2);color:var(--text);}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.field-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+
+/* RATING STARS */
+.rating-row{
+  display:flex;gap:8px;align-items:center;margin-top:4px;
+}
+.rating-btn{
+  background:none;border:none;
+  width:20px;height:20px;
+  font-family:var(--m);font-size:12px;
+  color:var(--text3);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:color 0.15s;
+  border-bottom:1px solid transparent;
+}
+.rating-btn:hover,.rating-btn.on{
+  color:var(--gold);border-bottom-color:var(--gold);
+}
+
+/* TOGGLE */
+.toggle-row{
+  display:flex;justify-content:space-between;
+  align-items:center;padding:9px 0;
+  border-bottom:1px solid var(--border);
+  font-size:12px;cursor:pointer;
+}
+.toggle-row:last-child{border-bottom:none;}
+.toggle-row:hover .toggle-label{color:var(--text);}
+.toggle-label{color:var(--text2);transition:color 0.2s;}
+.toggle-box{
+  width:28px;height:16px;border:1px solid var(--border2);
+  position:relative;transition:border-color 0.2s;
+  flex-shrink:0;
+}
+.toggle-box.on{border-color:var(--gold);background:var(--gold-dim);}
+.toggle-box::after{
+  content:'';
+  position:absolute;
+  top:2px;left:2px;
+  width:10px;height:10px;
+  background:var(--text3);
+  transition:all 0.2s;
+}
+.toggle-box.on::after{
+  transform:translateX(12px);
+  background:var(--gold);
+}
+
+/* WATER TRACKER */
+.water-track{
+  display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;
+}
+.water-drop{
+  width:18px;height:18px;border:1px solid var(--border2);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:9px;color:var(--text3);transition:all 0.15s;
+}
+.water-drop.full{background:rgba(91,155,200,0.15);border-color:rgba(91,155,200,0.4);color:rgba(91,155,200,0.8);}
+
+/* BUTTON */
+.btn{
+  border:none;cursor:pointer;
+  font-family:var(--m);font-size:9px;
+  letter-spacing:2px;text-transform:uppercase;
+  padding:10px 18px;transition:all 0.2s;
+  display:inline-flex;align-items:center;gap:8px;
+}
+.btn-primary{
+  background:var(--text);color:var(--bg);width:100%;
+  justify-content:center;margin-top:4px;
+}
+.btn-primary:hover{background:var(--gold);color:var(--bg);}
+.btn-ghost{
+  background:none;border:1px solid var(--border2);
+  color:var(--text2);width:100%;justify-content:center;
+}
+.btn-ghost:hover{border-color:var(--gold-line);color:var(--gold);}
+.btn-sm{padding:6px 12px;font-size:8px;}
+
+/* STAT ROW */
+.stat-row{
+  display:flex;justify-content:space-between;align-items:baseline;
+  padding:9px 0;border-bottom:1px solid var(--border);
+  font-size:12px;
+}
+.stat-row:last-child{border-bottom:none;}
+.stat-label{color:var(--text2);}
+.stat-val{
+  font-family:var(--m);font-size:12px;
+  color:var(--text);font-weight:600;
+}
+.stat-val.gold{color:var(--gold);}
+.stat-val.danger{color:var(--danger);}
+.stat-val.success{color:var(--success);}
+
+/* BILL ITEM */
+.bill-item{
+  padding:10px 0;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+}
+.bill-item:last-child{border-bottom:none;}
+.bi-dot{width:6px;height:6px;flex-shrink:0;}
+.bi-info{flex:1;min-width:0;}
+.bi-name{font-size:12px;color:var(--text);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bi-meta{font-family:var(--m);font-size:9px;color:var(--text3);}
+.bi-amt{font-family:var(--m);font-size:12px;font-weight:600;color:var(--text);white-space:nowrap;}
+.bi-act{background:none;border:none;color:var(--text3);cursor:pointer;padding:2px 5px;font-size:11px;transition:color 0.2s;font-family:var(--m);}
+.bi-act:hover{color:var(--gold);}
+.bi-act.del:hover{color:var(--danger);}
+
+/* HABIT ITEM */
+.habit-item{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:9px 0;border-bottom:1px solid var(--border);
+  cursor:pointer;gap:10px;
+}
+.habit-item:last-child{border-bottom:none;}
+.habit-item:hover .habit-label{color:var(--text);}
+.habit-check{
+  width:14px;height:14px;border:1px solid var(--border2);
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  font-family:var(--m);font-size:9px;color:transparent;
+  transition:all 0.15s;
+}
+.habit-item.done .habit-check{
+  background:var(--gold-dim);border-color:var(--gold-line);
+  color:var(--gold);
+}
+.habit-label{color:var(--text2);font-size:12px;flex:1;transition:color 0.2s;}
+.habit-streak{font-family:var(--m);font-size:9px;color:var(--text3);}
+
+/* STREAK BADGE */
+.streak-row{
+  display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;
+}
+.streak-badge{
+  border:1px solid var(--border2);padding:4px 10px;
+  font-family:var(--m);font-size:9px;color:var(--text2);
+  display:flex;align-items:center;gap:6px;
+}
+.streak-badge .n{color:var(--gold);font-weight:600;}
+
+/* SECTION DIVIDER */
+.divider{
+  height:1px;background:var(--border);
+  margin:18px 0;
+}
+.divider-gold{background:var(--gold-line);}
+
+/* ═══════════════════════════════════ DAY MODAL */
+.overlay{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(4,4,4,0.85);
+  backdrop-filter:blur(12px);
+  opacity:0;pointer-events:none;
+  transition:opacity 0.35s;
+  display:flex;
+}
+.overlay.open{opacity:1;pointer-events:all;}
+.modal{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  width:100%;max-width:820px;
+  margin:auto;
+  background:var(--surface);
+  border:1px solid var(--border2);
+  max-height:90vh;
+  transform:translateY(24px);
+  transition:transform 0.35s;
+}
+.overlay.open .modal{transform:translateY(0);}
+.modal-head{
+  padding:24px 28px 0;
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.modal-title{
+  font-family:var(--f);font-size:28px;font-weight:300;
+  letter-spacing:2px;margin-bottom:4px;
+}
+.modal-sub{
+  font-family:var(--m);font-size:9px;letter-spacing:2px;
+  text-transform:uppercase;color:var(--text3);margin-bottom:16px;
+}
+.modal-tabs{
+  display:flex;gap:0;
+}
+.mtab{
+  background:none;border:none;color:var(--text3);
+  font-family:var(--m);font-size:9px;letter-spacing:2px;
+  text-transform:uppercase;padding:10px 20px 10px 0;
+  cursor:pointer;position:relative;margin-right:20px;
+  transition:color 0.2s;
+}
+.mtab::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;
+  height:1px;background:var(--gold);
+  transform:scaleX(0);transition:transform 0.25s;
+}
+.mtab.active{color:var(--text);}
+.mtab.active::after{transform:scaleX(1);}
+.modal-close{
+  position:absolute;top:20px;right:20px;
+  background:none;border:1px solid var(--border2);
+  color:var(--text2);width:28px;height:28px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-family:var(--m);font-size:12px;
+  transition:all 0.2s;
+}
+.modal-close:hover{border-color:var(--gold-line);color:var(--gold);}
+.modal-body{
+  flex:1;overflow-y:auto;
+  display:grid;grid-template-columns:200px 1fr;
+  min-height:0;
+}
+.modal-left{
+  border-right:1px solid var(--border);
+  padding:22px 20px;
+  background:var(--s2);
+}
+.modal-right{padding:22px 24px;overflow-y:auto;}
+.modal-day-kpi{
+  margin-bottom:20px;
+  padding-bottom:20px;
+  border-bottom:1px solid var(--border);
+}
+.mdkpi-val{
+  font-family:var(--f);font-size:32px;font-weight:300;
+  color:var(--text);line-height:1;
+}
+.mdkpi-label{
+  font-family:var(--m);font-size:8px;letter-spacing:2px;
+  text-transform:uppercase;color:var(--text3);margin-top:4px;
+}
+.modal-left-stat{
+  padding:8px 0;border-bottom:1px solid var(--border);
+}
+.modal-left-stat:last-child{border-bottom:none;}
+.mls-label{font-family:var(--m);font-size:8px;letter-spacing:1px;color:var(--text3);margin-bottom:3px;}
+.mls-val{font-family:var(--m);font-size:11px;color:var(--text2);}
+.mls-val.gold{color:var(--gold);}
+.mls-val.danger{color:var(--danger);}
+
+/* SECTION TITLE */
+.modal-section{margin-bottom:24px;}
+.modal-stitle{
+  font-family:var(--m);font-size:8px;letter-spacing:3px;
+  text-transform:uppercase;color:var(--text3);
+  padding-bottom:10px;border-bottom:1px solid var(--border);
+  margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;
+}
+.modal-stitle .gold{color:var(--gold);}
+
+/* HYGIENE CHECKLIST */
+.hygiene-item{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 0;border-bottom:1px solid var(--border);
+  cursor:pointer;
+}
+.hygiene-item:last-child{border-bottom:none;}
+.hygiene-item:hover .hi-label{color:var(--text);}
+.hi-box{
+  width:12px;height:12px;border:1px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--m);font-size:8px;color:transparent;
+  flex-shrink:0;transition:all 0.15s;
+}
+.hygiene-item.done .hi-box{
+  background:var(--gold-dim);border-color:var(--gold-line);color:var(--gold);
+}
+.hi-label{color:var(--text2);font-size:11px;flex:1;transition:color 0.2s;}
+
+/* GOAL ITEM */
+.goal-item{
+  padding:12px 0;border-bottom:1px solid var(--border);
+}
+.goal-item:last-child{border-bottom:none;}
+.goal-name{font-size:13px;color:var(--text);margin-bottom:6px;}
+.goal-bar{height:1px;background:var(--border2);position:relative;margin-bottom:4px;}
+.goal-prog{height:100%;background:var(--gold);transition:width 0.4s;}
+.goal-meta{font-family:var(--m);font-size:9px;color:var(--text3);display:flex;justify-content:space-between;}
+
+/* LEARNING ENTRY */
+.learn-entry{
+  padding:10px 0;border-bottom:1px solid var(--border);
+  font-size:12px;
+}
+.learn-subject{color:var(--text);margin-bottom:2px;}
+.learn-meta{font-family:var(--m);font-size:9px;color:var(--text3);}
+
+/* ═══════════════════════════════════ ANALYTICS OVERLAY */
+.analytics-overlay{
+  position:fixed;inset:0;z-index:150;
+  background:var(--bg);
+  opacity:0;pointer-events:none;
+  transition:opacity 0.3s;
+  overflow-y:auto;
+  padding-top:52px;
+}
+.analytics-overlay.open{opacity:1;pointer-events:all;}
+.analytics-header{
+  padding:28px 36px;border-bottom:1px solid var(--border);
+  display:flex;align-items:baseline;gap:20px;
+}
+.analytics-title{
+  font-family:var(--f);font-size:38px;font-weight:300;
+  letter-spacing:4px;
+}
+.analytics-sub{
+  font-family:var(--m);font-size:9px;letter-spacing:2px;
+  text-transform:uppercase;color:var(--text3);
+}
+.analytics-close-btn{
+  margin-left:auto;
+  background:none;border:1px solid var(--border2);
+  color:var(--text2);font-family:var(--m);font-size:9px;
+  letter-spacing:2px;padding:8px 16px;cursor:pointer;
+  transition:all 0.2s;
+}
+.analytics-close-btn:hover{border-color:var(--gold-line);color:var(--gold);}
+.analytics-body{
+  padding:28px 36px;
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:1px;background:var(--border);
+}
+.analytics-card{
+  background:var(--surface);
+  padding:24px;
+}
+.ac-title{
+  font-family:var(--m);font-size:8px;letter-spacing:3px;
+  text-transform:uppercase;color:var(--text3);
+  margin-bottom:18px;padding-bottom:10px;
+  border-bottom:1px solid var(--border);
+}
+.ac-value{
+  font-family:var(--f);font-size:40px;font-weight:300;
+  color:var(--text);line-height:1;margin-bottom:4px;
+}
+.ac-value.gold{color:var(--gold);}
+.ac-sub{font-family:var(--m);font-size:10px;color:var(--text3);}
+
+/* BAR CHART (analytics) */
+.bar-chart{
+  display:flex;align-items:flex-end;gap:2px;
+  height:80px;margin-top:12px;
+}
+.bc-bar{
+  flex:1;min-height:2px;
+  background:var(--s3);
+  transition:height 0.4s;
+  position:relative;cursor:pointer;
+}
+.bc-bar:hover{background:var(--gold);}
+.bc-bar.filled{background:var(--s4);}
+.bc-bar.active-bar{background:var(--gold);}
+
+/* TREND DOTS */
+.trend-line{
+  display:flex;align-items:center;gap:0;
+  height:50px;margin-top:12px;position:relative;
+}
+
+/* WEEKLY HEATMAP */
+.heatmap{display:flex;flex-direction:column;gap:2px;margin-top:10px;}
+.hm-row{display:flex;gap:2px;}
+.hm-cell{
+  width:12px;height:12px;
+  background:var(--s3);
+  transition:background 0.2s;
+  position:relative;
+}
+.hm-cell.l1{background:rgba(201,167,107,0.15);}
+.hm-cell.l2{background:rgba(201,167,107,0.35);}
+.hm-cell.l3{background:rgba(201,167,107,0.6);}
+.hm-cell.l4{background:var(--gold);}
+
+/* ANALYTICS FULL ROW */
+.analytics-full{
+  grid-column:1/-1;
+  background:var(--surface);
+  padding:24px;
+}
+.analytics-2col{grid-column:span 2;background:var(--surface);padding:24px;}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:24px;left:50%;
+  transform:translateX(-50%) translateY(60px);
+  background:var(--s3);
+  border:1px solid var(--border2);
+  color:var(--text2);
+  font-family:var(--m);font-size:10px;letter-spacing:1px;
+  padding:10px 22px;z-index:300;
+  transition:transform 0.3s;
+}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.toast.gold-toast{border-color:var(--gold-line);color:var(--gold);}
+.toast.danger-toast{border-color:rgba(192,89,74,0.4);color:var(--danger);}
+
+/* EMPTY STATE */
+.empty-state{
+  text-align:center;padding:24px 16px;
+  font-family:var(--m);font-size:9px;letter-spacing:2px;
+  text-transform:uppercase;color:var(--text3);
+}
+
+/* WELLNESS SCORES */
+.wellness-ring-row{
+  display:flex;gap:12px;justify-content:space-between;
+  margin-bottom:14px;
+}
+.wring{
+  flex:1;text-align:center;
+  padding:10px 6px;
+  border:1px solid var(--border);
+}
+.wring-val{
+  font-family:var(--f);font-size:24px;font-weight:300;
+  color:var(--text);line-height:1;
+}
+.wring-val.gold{color:var(--gold);}
+.wring-label{
+  font-family:var(--m);font-size:7px;letter-spacing:1px;
+  text-transform:uppercase;color:var(--text3);margin-top:4px;
+}
+
+/* GOAL FORM */
+.goal-form-panel{
+  background:var(--s2);
+  border:1px solid var(--border);
+  padding:16px;margin-bottom:14px;
+}
+
+/* SCROLL LOCK */
+body.locked{overflow:hidden;}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .app{grid-template-columns:1fr;}
+  .sidebar{border-top:1px solid var(--border);max-height:none;}
+  .kpi-strip{grid-template-columns:repeat(3,1fr);}
+  .analytics-body{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="logo">AP<span>E</span>X</div>
+  <nav class="pillar-nav">
+    <button class="pillar-btn active" data-pillar="finance" onclick="setPillar('finance')">Finance</button>
+    <button class="pillar-btn" data-pillar="wellness" onclick="setPillar('wellness')">Wellness</button>
+    <button class="pillar-btn" data-pillar="lifestyle" onclick="setPillar('lifestyle')">Lifestyle</button>
+  </nav>
+  <div class="hdr-right">
+    <div class="month-nav">
+      <button class="mnav-btn" onclick="changeMonth(-1)">← prev</button>
+      <div class="month-display" id="monthDisplay">—</div>
+      <button class="mnav-btn" onclick="changeMonth(1)">next →</button>
+    </div>
+    <button class="analytics-btn" onclick="openAnalytics()">Analytics</button>
+  </div>
+</header>
+
+<!-- MAIN APP -->
+<div class="app">
+
+  <!-- CALENDAR SECTION -->
+  <div class="cal-section">
+    <div class="kpi-strip" id="kpiStrip"></div>
+
+    <div class="freedom-wrap" id="freedomWrap" style="display:none;">
+      <div class="freedom-label">
+        <span>OBLIGATION CLEARANCE TIMELINE — 15 TO 20 DAY MISSION</span>
+        <span id="freedomBadge">Day 0 of 31</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" id="freedomFill" style="width:0%"></div></div>
+      <div class="bar-markers">
+        <span>Day 1</span>
+        <span class="target">TARGET: Day 15</span>
+        <span class="target">Limit: Day 20</span>
+        <span>Month End</span>
+      </div>
+      <div class="freedom-meta">
+        <div class="fm-item"><b id="fm-worked">0</b> days worked</div>
+        <div class="fm-item"><b id="fm-avg">$0</b> avg/day</div>
+        <div class="fm-item"><b id="fm-clear">—</b> days to clear</div>
+        <div class="fm-item"><b id="fm-free">—</b> freedom days</div>
+      </div>
+    </div>
+
+    <div class="cal-hdr-row" id="calHdrRow"></div>
+    <div class="cal-grid" id="calGrid"></div>
+
+    <!-- WEEKLY EARNINGS CHART (finance only) -->
+    <div id="weeklyChartWrap" style="display:none;margin-top:22px;">
+      <div style="font-family:var(--m);font-size:8px;letter-spacing:3px;text-transform:uppercase;color:var(--text3);margin-bottom:10px;">DAILY INCOME — CURRENT MONTH</div>
+      <div class="bar-chart" id="weeklyChart"></div>
+      <div style="display:flex;gap:2px;margin-top:4px;" id="chartDayLabels"></div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar"></div>
+
+</div>
+
+<!-- DAY MODAL -->
+<div class="overlay" id="dayOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="modalTitle">—</div>
+      <div class="modal-sub" id="modalSub">—</div>
+      <div class="modal-tabs">
+        <button class="mtab active" data-tab="finance" onclick="setModalTab('finance')">Finance</button>
+        <button class="mtab" data-tab="wellness" onclick="setModalTab('wellness')">Wellness</button>
+        <button class="mtab" data-tab="lifestyle" onclick="setModalTab('lifestyle')">Lifestyle</button>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-left" id="modalLeft"></div>
+      <div class="modal-right" id="modalRight"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ANALYTICS OVERLAY -->
+<div class="analytics-overlay" id="analyticsOverlay">
+  <div class="analytics-header">
+    <div>
+      <div class="analytics-title" id="analyticsTitleText">Finance Analytics</div>
+      <div class="analytics-sub" id="analyticsSubText">Performance intelligence for the current month</div>
+    </div>
+    <button class="analytics-close-btn" onclick="closeAnalytics()">Close Analytics</button>
+  </div>
+  <div class="analytics-body" id="analyticsBody"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════ STATE
+const DEF_STATE = {
+  cy: new Date().getFullYear(),
+  cm: new Date().getMonth(),
+  activePillar: 'finance',
+  income: {},
+  bills: [],
+  wellness: {},
+  lifestyle: {},
+  goals: [],
+  config: { monthlyIncomeGoal: 4000, savingsTarget: 20, sleepTarget: 7.5, waterTarget: 8, exerciseDaysPerWeek: 4 },
+  morningRoutine: [
+    { id:'rise', label:'Early rise — before 7am' },
+    { id:'hydrate', label:'Morning hydration' },
+    { id:'stretch', label:'Stretch / mobility work' },
+    { id:'shower', label:'Cold or contrast shower' },
+    { id:'skincare-am', label:'AM skincare ritual' },
+    { id:'breakfast', label:'Nutritional breakfast' },
+    { id:'journal', label:'Intentions & journaling' },
+    { id:'schedule', label:'Review daily schedule' }
+  ],
+  eveningRoutine: [
+    { id:'wind-down', label:'Begin wind-down — no screens' },
+    { id:'skincare-pm', label:'PM skincare ritual' },
+    { id:'reflection', label:'Day reflection' },
+    { id:'prep-tmrw', label:'Prepare for tomorrow' },
+    { id:'supplement', label:'Supplements / medication' },
+    { id:'gratitude', label:'Gratitude practice' }
+  ],
+  habitLibrary: [
+    { id:'read', label:'Read — 30+ minutes' },
+    { id:'no-junk', label:'No processed / junk food' },
+    { id:'no-alcohol', label:'No alcohol' },
+    { id:'limit-social', label:'Social media under 1 hour' },
+    { id:'personal-dev', label:'Personal development' },
+    { id:'clean-space', label:'Clean & organized environment' },
+    { id:'creative', label:'Creative expression' },
+    { id:'quality-social', label:'Meaningful social connection' }
+  ],
+  billFilter: 'all',
+  modalDay: null,
+  modalTab: 'finance'
+};
+
+let S = JSON.parse(JSON.stringify(DEF_STATE));
+
+function save() { try { localStorage.setItem('apex_v3', JSON.stringify(S)); } catch(e){} }
+function load() {
+  try {
+    const d = localStorage.getItem('apex_v3');
+    if (d) {
+      const p = JSON.parse(d);
+      S = { ...DEF_STATE, ...p };
+      S.config = { ...DEF_STATE.config, ...(p.config||{}) };
+    }
+  } catch(e) {}
+}
+
+// ═══════════════════════════ HELPERS
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS_SHORT = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const DAYS_FULL = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+function dk(y,m,d) { return `${y}-${p2(m+1)}-${p2(d)}`; }
+function p2(n) { return String(n).padStart(2,'0'); }
+function dim(y,m) { return new Date(y,m+1,0).getDate(); }
+function fdow(y,m) { return new Date(y,m,1).getDay(); }
+function today() { const n=new Date(); return {y:n.getFullYear(),m:n.getMonth(),d:n.getDate()}; }
+function fmt$(v) { return '$'+Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtNum(v,dec=1) { return Number(v).toFixed(dec); }
+function isPast(k) { const t=today(); const [y,m,d]=k.split('-').map(Number); return new Date(y,m-1,d)<new Date(t.y,t.m,t.d); }
+function uid() { return Date.now().toString(36)+Math.random().toString(36).slice(2); }
+function monthPrefix(y,m) { return `${y}-${p2(m+1)}`; }
+
+function getMonthBills(y,m) {
+  const pfx = monthPrefix(y,m);
+  return S.bills.filter(b=>b.dueDate&&b.dueDate.startsWith(pfx));
+}
+function dayWellness(k) { return S.wellness[k] || {}; }
+function dayLifestyle(k) { return S.lifestyle[k] || {}; }
+function dayIncome(k) { return (S.income[k]||[]).reduce((s,e)=>s+Number(e.amount),0); }
+
+function sleepHours(sl) {
+  if(!sl||!sl.bedtime||!sl.wakeTime) return 0;
+  const [bh,bm]=sl.bedtime.split(':').map(Number);
+  const [wh,wm]=sl.wakeTime.split(':').map(Number);
+  let mins = (wh*60+wm)-(bh*60+bm);
+  if(mins<0) mins+=1440;
+  return mins/60;
+}
+
+// ═══════════════════════════ PILLAR
+function setPillar(p) {
+  S.activePillar=p;
+  document.querySelectorAll('.pillar-btn').forEach(b=>b.classList.toggle('active',b.dataset.pillar===p));
+  save();
+  render();
+}
+
+function changeMonth(dir) {
+  S.cm+=dir;
+  if(S.cm>11){S.cm=0;S.cy++;}
+  if(S.cm<0){S.cm=11;S.cy--;}
+  save();
+  render();
+}
+
+// ═══════════════════════════ RENDER
+function render() {
+  renderMonthLabel();
+  renderKPI();
+  renderFreedom();
+  renderCalendar();
+  renderSidebar();
+  renderWeeklyChart();
+}
+
+function renderMonthLabel() {
+  document.getElementById('monthDisplay').textContent = `${MONTHS[S.cm]} ${S.cy}`;
+}
+
+// ═══ KPI STRIP
+function renderKPI() {
+  const strip = document.getElementById('kpiStrip');
+  const p = S.activePillar;
+  const {cy,cm} = S;
+  const t = today();
+  const days = dim(cy,cm);
+  const pfx = monthPrefix(cy,cm);
+  let cells=[];
+
+  if(p==='finance') {
+    let totalInc=0,dw=0,bestDay=0;
+    Object.keys(S.income).filter(k=>k.startsWith(pfx)).forEach(k=>{
+      const a=(S.income[k]||[]).reduce((s,e)=>s+Number(e.amount),0);
+      totalInc+=a;dw++;if(a>bestDay)bestDay=a;
+    });
+    const mBills=getMonthBills(cy,cm);
+    const totalBills=mBills.reduce((s,b)=>s+Number(b.amount),0);
+    const paidBills=mBills.filter(b=>b.paid).reduce((s,b)=>s+Number(b.amount),0);
+    const net=totalInc-totalBills;
+    const goal=S.config.monthlyIncomeGoal||4000;
+    const pct=totalBills>0?(paidBills/totalBills*100):100;
+    cells=[
+      {label:'MONTHLY EARNED',val:fmt$(totalInc),cls:totalInc>=goal?'success':'',sub:`${dw} days logged`},
+      {label:'OBLIGATIONS',val:fmt$(totalBills),cls:'',sub:`${mBills.length} bills`},
+      {label:'NET POSITION',val:fmt$(net),cls:net>=0?'success':'danger',sub:net>=0?'surplus':'deficit'},
+      {label:'CLEARED',val:pct.toFixed(0)+'%',cls:pct>=80?'success':pct>=50?'':'danger',sub:fmt$(totalBills-paidBills)+' remaining'},
+      {label:'BEST DAY',val:fmt$(bestDay),cls:'gold',sub:'single day high'}
+    ];
+  } else if(p==='wellness') {
+    const keys=Object.keys(S.wellness).filter(k=>k.startsWith(pfx));
+    let totalSleep=0,sleepDays=0,trainDays=0,meditDays=0,avgMood=0,moodDays=0;
+    keys.forEach(k=>{
+      const w=S.wellness[k]||{};
+      if(w.sleep){const h=sleepHours(w.sleep);if(h>0){totalSleep+=h;sleepDays++;}}
+      if(w.exercise&&w.exercise.trained) trainDays++;
+      if(w.mood&&w.mood.meditation) meditDays++;
+      if(w.mood&&w.mood.level>0){avgMood+=w.mood.level;moodDays++;}
+    });
+    const avgSleep=sleepDays>0?totalSleep/sleepDays:0;
+    const avgM=moodDays>0?avgMood/moodDays:0;
+    cells=[
+      {label:'AVG SLEEP',val:fmtNum(avgSleep,1)+'h',cls:avgSleep>=S.config.sleepTarget?'success':'danger',sub:`target ${S.config.sleepTarget}h`},
+      {label:'TRAINING DAYS',val:trainDays,cls:'',sub:`this month`},
+      {label:'MEDITATION DAYS',val:meditDays,cls:meditDays>=S.config.exerciseDaysPerWeek*4?'success':'',sub:`this month`},
+      {label:'AVG MOOD',val:fmtNum(avgM,1)+'/5',cls:avgM>=3.5?'success':avgM>=2?'':'danger',sub:`across ${moodDays} days`},
+      {label:'WELLNESS ENTRIES',val:keys.length,cls:'gold',sub:`of ${days} days`}
+    ];
+  } else {
+    const keys=Object.keys(S.lifestyle).filter(k=>k.startsWith(pfx));
+    const lib=S.habitLibrary||[];
+    let totalHabits=0,totalPoss=0,totalLearn=0,streakMap={};
+    lib.forEach(h=>{
+      let streak=0,prevKey=null;
+      for(let d=dim(cy,cm);d>=1;d--){
+        const k=dk(cy,cm,d);
+        const ld=S.lifestyle[k]||{};
+        if(ld.habits&&ld.habits[h.id]){streak++;}
+        else if(streak>0){break;}
+      }
+      streakMap[h.id]=streak;
+    });
+    keys.forEach(k=>{
+      const ld=S.lifestyle[k]||{};
+      if(ld.habits){
+        lib.forEach(h=>{if(ld.habits[h.id]){totalHabits++;}totalPoss++;});
+      }
+      if(ld.learning){totalLearn+=ld.learning.reduce((s,l)=>s+Number(l.duration||0),0);}
+    });
+    const topStreak=Math.max(0,...Object.values(streakMap));
+    const habPct=totalPoss>0?(totalHabits/totalPoss*100):0;
+    cells=[
+      {label:'HABIT RATE',val:habPct.toFixed(0)+'%',cls:habPct>=70?'success':habPct>=40?'':'danger',sub:`${totalHabits}/${totalPoss} completed`},
+      {label:'LEARNING TIME',val:Math.floor(totalLearn/60)+'h '+totalLearn%60+'m',cls:'',sub:`this month`},
+      {label:'BEST STREAK',val:topStreak+' days',cls:topStreak>=7?'gold':'',sub:`single habit`},
+      {label:'ACTIVE GOALS',val:S.goals.length,cls:'',sub:`being tracked`},
+      {label:'DAYS LOGGED',val:keys.length,cls:'gold',sub:`of ${days} total`}
+    ];
+  }
+  strip.innerHTML=cells.map(c=>`
+    <div class="kpi-cell">
+      <div class="kpi-label">${c.label}</div>
+      <div class="kpi-val ${c.cls}">${c.val}</div>
+      <div class="kpi-sub">${c.sub}</div>
+    </div>
+  `).join('');
+}
+
+// ═══ FREEDOM BAR
+function renderFreedom() {
+  const wrap = document.getElementById('freedomWrap');
+  const wChart = document.getElementById('weeklyChartWrap');
+  if(S.activePillar!=='finance'){wrap.style.display='none';return;}
+  wrap.style.display='block';
+  const {cy,cm}=S;const t=today();
+  const days=dim(cy,cm);
+  const pfx=monthPrefix(cy,cm);
+  let totalInc=0,dw=0;
+  Object.keys(S.income).filter(k=>k.startsWith(pfx)).forEach(k=>{
+    totalInc+=(S.income[k]||[]).reduce((s,e)=>s+Number(e.amount),0);dw++;
+  });
+  const mBills=getMonthBills(cy,cm);
+  const totalBills=mBills.reduce((s,b)=>s+Number(b.amount),0);
+  const paidBills=mBills.filter(b=>b.paid).reduce((s,b)=>s+Number(b.amount),0);
+  const unpaid=totalBills-paidBills;
+  const avgDay=dw>0?totalInc/dw:0;
+  const curDay=(cy===t.y&&cm===t.m)?t.d:(cm<t.m||cy<t.y)?days:0;
+  const pct=(curDay/days)*100;
+  document.getElementById('freedomFill').style.width=pct+'%';
+  document.getElementById('freedomBadge').textContent=`Day ${curDay} of ${days}`;
+  document.getElementById('fm-worked').textContent=dw;
+  document.getElementById('fm-avg').textContent=fmt$(avgDay);
+  const daysToClear=avgDay>0&&unpaid>0?Math.ceil(unpaid/avgDay)+'d':unpaid<=0?'Done':'—';
+  const projClearDay=avgDay>0&&totalBills>0?Math.ceil(totalBills/avgDay):days;
+  const freeDays=Math.max(0,days-Math.max(projClearDay,curDay));
+  document.getElementById('fm-clear').textContent=daysToClear;
+  document.getElementById('fm-free').textContent=freeDays>0?freeDays+'d':'—';
+}
+
+// ═══ CALENDAR GRID
+function renderCalendar() {
+  const {cy,cm}=S;const t=today();
+  const hdr=document.getElementById('calHdrRow');
+  hdr.innerHTML=DAYS_SHORT.map(d=>`<div class="cal-dow">${d}</div>`).join('');
+  const grid=document.getElementById('calGrid');
+  grid.innerHTML='';
+  const first=fdow(cy,cm);const days=dim(cy,cm);
+  const pfx=monthPrefix(cy,cm);
+
+  for(let i=0;i<first;i++){const el=document.createElement('div');el.className='cal-day empty';grid.appendChild(el);}
+
+  for(let d=1;d<=days;d++){
+    const k=dk(cy,cm,d);
+    const el=document.createElement('div');
+    let cls='cal-day';
+    const isToday=(cy===t.y&&cm===t.m&&d===t.d);
+    const earned=dayIncome(k);
+    const mBills=S.bills.filter(b=>b.dueDate===k);
+    const hasOverdue=mBills.some(b=>!b.paid&&isPast(k));
+    const wdata=dayWellness(k);
+    const ldata=dayLifestyle(k);
+    if(isToday)cls+=' is-today';
+    if(d>=21)cls+=' freedom-z';
+    if(hasOverdue)cls+=' has-overdue';
+    el.className=cls;
+    el.onclick=()=>openModal(cy,cm,d);
+
+    // Indicators
+    const finFilled=earned>0||mBills.length>0;
+    const wellFilled=Object.keys(wdata).length>0;
+    const lifeFilled=ldata.habits&&Object.values(ldata.habits).some(Boolean);
+
+    let inner=`<div class="day-num">${d}</div>`;
+    if(isToday)inner+=`<div class="today-tick"></div>`;
+    if(d>=21&&!isToday)inner+=`<div class="freedom-mark">FREE</div>`;
+
+    if(S.activePillar==='finance'){
+      if(earned>0)inner+=`<div class="day-finance-tag">+${fmt$(earned)}</div>`;
+      mBills.slice(0,2).forEach(b=>{
+        const cls2=b.paid?'day-finance-tag':'day-bill-tag';
+        inner+=`<span class="${cls2}">${b.paid?'✓':''} ${fmt$(b.amount)}</span>`;
+      });
+    } else if(S.activePillar==='wellness'){
+      if(wdata.sleep){const h=sleepHours(wdata.sleep);if(h>0)inner+=`<div class="day-finance-tag">${h.toFixed(1)}h sleep</div>`;}
+      if(wdata.exercise&&wdata.exercise.trained)inner+=`<div class="day-finance-tag">Trained</div>`;
+    } else {
+      if(ldata.habits){
+        const lib=S.habitLibrary||[];
+        const done=lib.filter(h=>ldata.habits[h.id]).length;
+        if(done>0)inner+=`<div class="day-finance-tag">${done}/${lib.length} habits</div>`;
+      }
+    }
+
+    inner+=`<div class="day-indicators">
+      <div class="ind ${finFilled?(earned>0?'gold-fill':'filled'):''}" title="Finance"></div>
+      <div class="ind circle ${wellFilled?'gold-fill':''}" title="Wellness"></div>
+      <div class="ind diamond ${lifeFilled?'gold-fill':''}" title="Lifestyle"></div>
+    </div>`;
+
+    el.innerHTML=inner;
+    grid.appendChild(el);
+  }
+}
+
+// ═══ WEEKLY CHART
+function renderWeeklyChart() {
+  const wrap=document.getElementById('weeklyChartWrap');
+  if(S.activePillar!=='finance'){wrap.style.display='none';return;}
+  wrap.style.display='block';
+  const {cy,cm}=S;const days=dim(cy,cm);const pfx=monthPrefix(cy,cm);
+  const vals=[];
+  for(let d=1;d<=days;d++){vals.push(dayIncome(dk(cy,cm,d)));}
+  const maxV=Math.max(...vals,1);
+  const chart=document.getElementById('weeklyChart');
+  chart.innerHTML=vals.map((v,i)=>{
+    const h=Math.max(2,(v/maxV)*76);
+    const cls=v>0?(v===Math.max(...vals)?'bc-bar active-bar':'bc-bar filled'):'bc-bar';
+    return `<div class="${cls}" style="height:${h}px;" title="Day ${i+1}: ${fmt$(v)}"></div>`;
+  }).join('');
+  document.getElementById('chartDayLabels').innerHTML=vals.map((_,i)=>
+    `<div style="flex:1;text-align:center;font-family:var(--m);font-size:7px;color:var(--text3);">${(i+1)%5===0||i===0?i+1:''}</div>`
+  ).join('');
+}
+
+// ═══════════════════════════ SIDEBAR
+function renderSidebar() {
+  const sb=document.getElementById('sidebar');
+  const p=S.activePillar;
+  if(p==='finance') sb.innerHTML=buildFinanceSidebar();
+  else if(p==='wellness') sb.innerHTML=buildWellnessSidebar();
+  else sb.innerHTML=buildLifestyleSidebar();
+}
+
+function buildFinanceSidebar() {
+  const {cy,cm}=S;const t=today();
+  const todayKey=dk(t.y,t.m,t.d);
+  const mBills=getMonthBills(cy,cm);
+  let filter=S.billFilter||'all';
+  let filtered=mBills;
+  if(filter==='unpaid')filtered=mBills.filter(b=>!b.paid);
+  if(filter==='paid')filtered=mBills.filter(b=>b.paid);
+  if(filter==='overdue')filtered=mBills.filter(b=>!b.paid&&isPast(b.dueDate));
+  filtered.sort((a,b)=>a.dueDate>b.dueDate?1:-1);
+
+  const catIcons={vehicle:'◈',fuel:'◈',insurance:'◈',housing:'◈',utilities:'◈',food:'◈',phone:'◈',savings:'◈',debt:'◈',other:'◈'};
+  const pfxDate=`${t.y}-${p2(t.m+1)}-${p2(t.d)}`;
+
+  return `
+    <div class="sb-panel">
+      <div class="sb-title">LOG DAILY INCOME <span class="tag">COURIER</span></div>
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label">Date</label>
+          <input type="date" class="field-input" id="si-date" value="${pfxDate}">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Amount</label>
+          <input type="number" class="field-input" id="si-amt" placeholder="0.00" step="0.01" min="0">
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Source / Notes</label>
+        <input type="text" class="field-input" id="si-notes" placeholder="Delivery shift, tips, etc.">
+      </div>
+      <button class="btn btn-primary" onclick="logIncome()">Log Income</button>
+    </div>
+
+    <div class="sb-panel">
+      <div class="sb-title">ADD BILL / EXPENSE</div>
+      <div class="field-group">
+        <label class="field-label">Bill Name</label>
+        <input type="text" class="field-input" id="sb-name" placeholder="e.g. Car insurance">
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label">Amount</label>
+          <input type="number" class="field-input" id="sb-amt" placeholder="0.00" step="0.01">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Due Date</label>
+          <input type="date" class="field-input" id="sb-due" value="${pfxDate}">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label">Category</label>
+          <select class="field-input" id="sb-cat">
+            <option value="vehicle">Vehicle</option>
+            <option value="fuel">Fuel</option>
+            <option value="insurance">Insurance</option>
+            <option value="housing">Housing</option>
+            <option value="utilities">Utilities</option>
+            <option value="food">Food</option>
+            <option value="phone">Phone</option>
+            <option value="savings">Savings</option>
+            <option value="debt">Debt</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Priority</label>
+          <select class="field-input" id="sb-pri">
+            <option value="critical">Critical</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="addBill()" style="margin-top:8px;">Add Bill</button>
+    </div>
+
+    <div class="sb-panel">
+      <div class="sb-title">BILLS THIS MONTH</div>
+      <div style="display:flex;gap:0;margin-bottom:14px;border:1px solid var(--border);">
+        ${['all','unpaid','paid','overdue'].map(f=>`<button onclick="setBillFilter('${f}')" style="flex:1;background:${filter===f?'var(--s3)':'none'};border:none;color:${filter===f?'var(--text)':'var(--text3)'};font-family:var(--m);font-size:8px;letter-spacing:1px;text-transform:uppercase;padding:7px 4px;cursor:pointer;border-right:1px solid var(--border);">${f}</button>`).join('')}
+      </div>
+      ${filtered.length===0?`<div class="empty-state">No bills found</div>`:filtered.map(b=>{
+        const overdue=!b.paid&&isPast(b.dueDate);
+        const dc=b.paid?'var(--success)':overdue?'var(--danger)':'var(--text2)';
+        return `<div class="bill-item">
+          <div class="bi-dot" style="background:${dc}"></div>
+          <div class="bi-info">
+            <div class="bi-name">${b.name}</div>
+            <div class="bi-meta">${b.dueDate} · ${b.category}</div>
+          </div>
+          <div class="bi-amt" style="color:${dc}">${fmt$(b.amount)}</div>
+          <button class="bi-act" onclick="togglePaid('${b.id}')">${b.paid?'↩':'✓'}</button>
+          <button class="bi-act del" onclick="deleteBill('${b.id}')">✕</button>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <div class="sb-panel">
+      <div class="sb-title">MONTHLY GOALS</div>
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label">Income Goal ($)</label>
+          <input type="number" class="field-input" value="${S.config.monthlyIncomeGoal}" oninput="S.config.monthlyIncomeGoal=+this.value;save();renderKPI();">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Savings Rate (%)</label>
+          <input type="number" class="field-input" value="${S.config.savingsTarget}" min="0" max="100" oninput="S.config.savingsTarget=+this.value;save();">
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function buildWellnessSidebar() {
+  const t=today();
+  const todayKey=dk(t.y,t.m,t.d);
+  const w=dayWellness(todayKey);
+  const sl=w.sleep||{};
+  const ex=w.exercise||{sessions:[]};
+  const mo=w.mood||{};
+  const {cy,cm}=S;const pfx=monthPrefix(cy,cm);
+
+  let trainDays=0,meditDays=0,sleepArr=[];
+  for(let d=1;d<=dim(cy,cm);d++){
+    const k=dk(cy,cm,d);const wd=dayWellness(k);
+    if(wd.exercise&&wd.exercise.trained)trainDays++;
+    if(wd.mood&&wd.mood.meditation)meditDays++;
+    if(wd.sleep){const h=sleepHours(wd.sleep);if(h>0)sleepArr.push(h);}
+  }
+  const avgSleep=sleepArr.length>0?(sleepArr.reduce((a,b)=>a+b,0)/sleepArr.length):0;
+
+  // Streaks
+  function streak(fn) {
+    let s=0;const today2=t.d;
+    for(let d=today2;d>=1;d--){if(fn(dk(cy,cm,d)))s++;else break;}
+    return s;
+  }
+  const trainStreak=streak(k=>{const wd=dayWellness(k);return wd.exercise&&wd.exercise.trained;});
+  const meditStreak=streak(k=>{const wd=dayWellness(k);return wd.mood&&wd.mood.meditation;});
+  const morningStreak=streak(k=>{const wd=dayWellness(k);return wd.hygiene&&wd.hygiene.morning&&Object.values(wd.hygiene.morning).filter(Boolean).length>=5;});
+
+  return `
+    <div class="sb-panel">
+      <div class="sb-title">TODAY'S WELLNESS <span class="tag">${todayKey}</span></div>
+      <div style="font-family:var(--m);font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:10px;">SLEEP</div>
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label">Bedtime</label>
+          <input type="time" class="field-input" id="w-bed" value="${sl.bedtime||''}" onchange="saveWellnessField(today_key(),'sleep','bedtime',this.value)">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Wake Time</label>
+          <input type="time" class="field-input" id="w-wake" value="${sl.wakeTime||''}" onchange="saveWellnessField(today_key(),'sleep','wakeTime',this.value)">
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Sleep Quality</label>
+        <div class="rating-row" id="sleepQ-rating">${[1,2,3,4,5].map(n=>`<button class="rating-btn ${sl.quality>=n?'on':''}" onclick="setRating('sleep','quality',${n},'sleepQ-rating')">${n}</button>`).join('')}</div>
+      </div>
+      <div class="divider"></div>
+      <div style="font-family:var(--m);font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:10px;">EXERCISE</div>
+      <div class="toggle-row" onclick="toggleWellnessToggle('exercise','trained')">
+        <span class="toggle-label">Trained today</span>
+        <div class="toggle-box ${ex.trained?'on':''}"></div>
+      </div>
+      ${ex.trained?`
+        <div class="field-row" style="margin-top:10px;">
+          <div class="field-group">
+            <label class="field-label">Type</label>
+            <select class="field-input" onchange="saveWellnessNested('exercise','type',this.value)">
+              ${['Strength','Cardio','Yoga','HIIT','Sport','Walk','Other'].map(t=>`<option value="${t.toLowerCase()}" ${(ex.type||'')===(t.toLowerCase())?'selected':''}>${t}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Duration (min)</label>
+            <input type="number" class="field-input" value="${ex.duration||''}" placeholder="60" onchange="saveWellnessNested('exercise','duration',+this.value)">
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Intensity (1-5)</label>
+          <div class="rating-row" id="exInt-rating">${[1,2,3,4,5].map(n=>`<button class="rating-btn ${ex.intensity>=n?'on':''}" onclick="setRating('exercise','intensity',${n},'exInt-rating')">${n}</button>`).join('')}</div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Notes</label>
+          <input type="text" class="field-input" value="${ex.notes||''}" placeholder="Muscle groups, sets, etc." onchange="saveWellnessNested('exercise','notes',this.value)">
+        </div>
+      `:''}
+      <div class="divider"></div>
+      <div style="font-family:var(--m);font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:10px;">MOOD & MENTAL</div>
+      <div class="field-group">
+        <label class="field-label">Overall Mood</label>
+        <div class="rating-row" id="mood-rating">${[1,2,3,4,5].map(n=>`<button class="rating-btn ${mo.level>=n?'on':''}" onclick="setRating('mood','level',${n},'mood-rating')">${n}</button>`).join('')}</div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Energy Level</label>
+        <div class="rating-row" id="energy-rating">${[1,2,3,4,5].map(n=>`<button class="rating-btn ${mo.energy>=n?'on':''}" onclick="setRating('mood','energy',${n},'energy-rating')">${n}</button>`).join('')}</div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Stress Level</label>
+        <div class="rating-row" id="stress-rating">${[1,2,3,4,5].map(n=>`<button class="rating-btn ${mo.stress>=n?'on':''}" onclick="setRating('mood','stress',${n},'stress-rating')">${n}</button>`).join('')}</div>
+      </div>
+      <div class="toggle-row" onclick="toggleWellnessToggle('mood','meditation')">
+        <span class="toggle-label">Meditated today</span>
+        <div class="toggle-box ${mo.meditation?'on':''}"></div>
+      </div>
+      ${mo.meditation?`<div class="field-group" style="margin-top:10px;"><label class="field-label">Minutes</label><input type="number" class="field-input" value="${mo.meditationMin||''}" placeholder="10" onchange="saveWellnessNested('mood','meditationMin',+this.value)"></div>`:''}
+    </div>
+
+    <div class="sb-panel">
+      <div class="sb-title">MONTHLY STREAKS</div>
+      <div class="streak-row">
+        <div class="streak-badge">Training <span class="n">${trainStreak}d</span></div>
+        <div class="streak-badge">Meditation <span class="n">${meditStreak}d</span></div>
+        <div class="streak-badge">AM Routine <span class="n">${morningStreak}d</span></div>
+      </div>
+      <div class="divider"></div>
+      <div class="stat-row"><span class="stat-label">Avg Sleep</span><span class="stat-val ${avgSleep>=S.config.sleepTarget?'success':'danger'}">${avgSleep.toFixed(1)}h</span></div>
+      <div class="stat-row"><span class="stat-label">Training Days</span><span class="stat-val">${trainDays}</span></div>
+      <div class="stat-row"><span class="stat-label">Meditation Days</span><span class="stat-val">${meditDays}</span></div>
+      <div class="stat-row"><span class="stat-label">Sleep Target</span><span class="stat-val gold">${S.config.sleepTarget}h</span></div>
+    </div>
+
+    <div class="sb-panel">
+      <div class="sb-title">WELLNESS CONFIG</div>
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label">Sleep Target (hrs)</label>
+          <input type="number" class="field-input" value="${S.config.sleepTarget}" step="0.5" min="5" max="12" oninput="S.config.sleepTarget=+this.value;save();renderKPI();">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Water Target (glasses)</label>
+          <input type="number" class="field-input" value="${S.config.waterTarget}" min="4" max="20" oninput="S.config.waterTarget=+this.value;save();">
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Exercise Days/Week Target</label>
+        <input type="number" class="field-input" value="${S.config.exerciseDaysPerWeek}" min="1" max="7" oninput="S.config.exerciseDaysPerWeek=+this.value;save();renderKPI();">
+      </div>
+    </div>
+  `;
+}
+
+function buildLifestyleSidebar() {
+  const t=today();
+  const todayKey=dk(t.y,t.m,t.d);
+  const ld=dayLifestyle(todayKey);
+  const habits=ld.habits||{};
+  const lib=S.habitLibrary||[];
+
+  function habitStreak(hid) {
+    let s=0;
+    for(let d=t.d;d>=1;d--){
+      const k=dk(t.y,t.m,d);
+      const l=S.lifestyle[k]||{};
+      if(l.habits&&l.habits[hid])s++;else break;
+    }
+    return s;
+  }
+
+  return `
+    <div class="sb-panel">
+      <div class="sb-title">TODAY'S HABITS <span class="tag">${todayKey}</span></div>
+      ${lib.map(h=>{
+        const done=!!habits[h.id];
+        const streak=habitStreak(h.id);
+        return `<div class="habit-item ${done?'done':''}" onclick="toggleHabit('${h.id}')">
+          <div class="habit-check">${done?'✓':''}</div>
+          <span class="habit-label">${h.label}</span>
+          <span class="habit-streak">${streak>0?streak+'d':''}</span>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <div class="sb-panel">
+      <div class="sb-title">LOG LEARNING</div>
+      <div class="field-group">
+        <label class="field-label">Subject / Topic</label>
+        <input type="text" class="field-input" id="learn-subj" placeholder="e.g. Financial literacy">
+      </div>
+      <div class="field-row">
+        <div class="field-group">
+          <label class="field-label">Medium</label>
+          <select class="field-input" id="learn-medium">
+            <option>Book</option><option>Podcast</option><option>Course</option><option>Article</option><option>Video</option><option>Other</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Duration (min)</label>
+          <input type="number" class="field-input" id="learn-dur" placeholder="30">
+        </div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Key Insight</label>
+        <input type="text" class="field-input" id="learn-insight" placeholder="What did you take away?">
+      </div>
+      <button class="btn btn-primary" onclick="logLearning()">Log Session</button>
+    </div>
+
+    <div class="sb-panel">
+      <div class="sb-title">GOALS</div>
+      <div class="goal-form-panel">
+        <div class="field-row">
+          <div class="field-group">
+            <label class="field-label">Goal Title</label>
+            <input type="text" class="field-input" id="goal-title" placeholder="e.g. Emergency fund">
+          </div>
+          <div class="field-group">
+            <label class="field-label">Category</label>
+            <select class="field-input" id="goal-cat">
+              <option>Finance</option><option>Wellness</option><option>Lifestyle</option><option>Career</option><option>Relationship</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label class="field-label">Target</label>
+            <input type="number" class="field-input" id="goal-target" placeholder="10000">
+          </div>
+          <div class="field-group">
+            <label class="field-label">Unit</label>
+            <input type="text" class="field-input" id="goal-unit" placeholder="dollars, lbs, etc.">
+          </div>
+        </div>
+        <button class="btn btn-ghost btn-sm" style="margin-top:8px;" onclick="addGoal()">+ Add Goal</button>
+      </div>
+      ${S.goals.length===0?`<div class="empty-state">No goals defined yet</div>`:S.goals.map(g=>`
+        <div class="goal-item">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <div class="goal-name">${g.title}</div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input type="number" style="background:none;border:none;border-bottom:1px solid var(--border2);color:var(--gold);font-family:var(--m);font-size:11px;width:60px;outline:none;text-align:right;" value="${g.current||0}" onchange="updateGoalProgress('${g.id}',+this.value)">
+              <button class="bi-act del" onclick="deleteGoal('${g.id}')">✕</button>
+            </div>
+          </div>
+          <div class="goal-bar"><div class="goal-prog" style="width:${Math.min(100,(g.current||0)/(g.target||1)*100)}%"></div></div>
+          <div class="goal-meta"><span>${g.category}</span><span>${g.current||0} / ${g.target} ${g.unit}</span></div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="sb-panel">
+      <div class="sb-title">CUSTOM HABITS</div>
+      <div class="field-row">
+        <div class="field-group" style="grid-column:1/-1;">
+          <label class="field-label">Add Custom Habit</label>
+          <input type="text" class="field-input" id="custom-habit-input" placeholder="Name your habit...">
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="addCustomHabit()">+ Add Habit</button>
+      ${lib.length>8?`<div class="divider"></div><div class="field-label" style="color:var(--text3);margin-top:8px;">LIBRARY (${lib.length} habits)</div>`:''}
+    </div>
+  `;
+}
+
+// ═══════════════════════════ FINANCE ACTIONS
+function today_key() { const t=today();return dk(t.y,t.m,t.d); }
+
+function logIncome() {
+  const dt=document.getElementById('si-date').value;
+  const amt=parseFloat(document.getElementById('si-amt').value);
+  const notes=document.getElementById('si-notes').value;
+  if(!dt||isNaN(amt)||amt<=0){toast('Enter valid date and amount','danger');return;}
+  if(!S.income[dt])S.income[dt]=[];
+  S.income[dt].push({amount:amt,notes,id:uid()});
+  save();render();
+  document.getElementById('si-amt').value='';
+  document.getElementById('si-notes').value='';
+  toast(fmt$(amt)+' logged for '+dt);
+}
+
+function addBill() {
+  const name=document.getElementById('sb-name').value.trim();
+  const amt=parseFloat(document.getElementById('sb-amt').value);
+  const due=document.getElementById('sb-due').value;
+  const cat=document.getElementById('sb-cat').value;
+  const pri=document.getElementById('sb-pri').value;
+  if(!name||isNaN(amt)||amt<=0||!due){toast('Complete all bill fields','danger');return;}
+  S.bills.push({id:uid(),name,amount:amt,dueDate:due,category:cat,priority:pri,paid:false});
+  save();render();
+  document.getElementById('sb-name').value='';
+  document.getElementById('sb-amt').value='';
+  toast('Bill "'+name+'" added');
+}
+
+function togglePaid(id) {
+  const b=S.bills.find(b=>b.id===id);
+  if(b){b.paid=!b.paid;save();render();toast(b.paid?`"${b.name}" marked paid`:`"${b.name}" marked unpaid`);}
+}
+
+function deleteBill(id) {
+  S.bills=S.bills.filter(b=>b.id!==id);save();render();toast('Bill removed');
+}
+
+function setBillFilter(f) { S.billFilter=f;save();renderSidebar(); }
+
+// ═══════════════════════════ WELLNESS ACTIONS
+function ensureWellness(k) { if(!S.wellness[k])S.wellness[k]={}; return S.wellness[k]; }
+
+function saveWellnessField(k,section,field,val) {
+  const w=ensureWellness(k);
+  if(!w[section])w[section]={};
+  w[section][field]=val;
+  save();
+  renderCalendar();
+  renderKPI();
+}
+
+function saveWellnessNested(section,field,val) {
+  const k=today_key();
+  const w=ensureWellness(k);
+  if(!w[section])w[section]={};
+  w[section][field]=val;
+  save();
+}
+
+function toggleWellnessToggle(section,field) {
+  const k=today_key();
+  const w=ensureWellness(k);
+  if(!w[section])w[section]={};
+  w[section][field]=!w[section][field];
+  save();renderSidebar();renderCalendar();renderKPI();
+}
+
+function setRating(section,field,val,ratingId) {
+  const k=today_key();
+  const w=ensureWellness(k);
+  if(!w[section])w[section]={};
+  w[section][field]=val;
+  save();
+  // Update UI
+  const row=document.getElementById(ratingId);
+  if(row){row.querySelectorAll('.rating-btn').forEach((b,i)=>b.classList.toggle('on',(i+1)<=val));}
+  renderKPI();
+}
+
+// ═══════════════════════════ LIFESTYLE ACTIONS
+function ensureLifestyle(k) { if(!S.lifestyle[k])S.lifestyle[k]={}; return S.lifestyle[k]; }
+
+function toggleHabit(hid) {
+  const k=today_key();
+  const l=ensureLifestyle(k);
+  if(!l.habits)l.habits={};
+  l.habits[hid]=!l.habits[hid];
+  save();renderSidebar();renderCalendar();renderKPI();
+}
+
+function logLearning() {
+  const subj=document.getElementById('learn-subj').value.trim();
+  const medium=document.getElementById('learn-medium').value;
+  const dur=parseInt(document.getElementById('learn-dur').value)||0;
+  const insight=document.getElementById('learn-insight').value.trim();
+  if(!subj){toast('Enter a subject','danger');return;}
+  const k=today_key();
+  const l=ensureLifestyle(k);
+  if(!l.learning)l.learning=[];
+  l.learning.push({id:uid(),subject:subj,medium,duration:dur,insight});
+  save();renderSidebar();renderKPI();
+  document.getElementById('learn-subj').value='';
+  document.getElementById('learn-dur').value='';
+  document.getElementById('learn-insight').value='';
+  toast('Learning session logged — '+subj);
+}
+
+function addGoal() {
+  const title=document.getElementById('goal-title').value.trim();
+  const cat=document.getElementById('goal-cat').value;
+  const target=parseFloat(document.getElementById('goal-target').value)||100;
+  const unit=document.getElementById('goal-unit').value.trim()||'units';
+  if(!title){toast('Enter goal title','danger');return;}
+  S.goals.push({id:uid(),title,category:cat,target,unit,current:0});
+  save();renderSidebar();renderKPI();
+  document.getElementById('goal-title').value='';
+  toast('Goal added — '+title);
+}
+
+function updateGoalProgress(id,val) {
+  const g=S.goals.find(g=>g.id===id);
+  if(g){g.current=val;save();renderSidebar();renderKPI();}
+}
+
+function deleteGoal(id) {
+  S.goals=S.goals.filter(g=>g.id!==id);save();renderSidebar();renderKPI();
+}
+
+function addCustomHabit() {
+  const inp=document.getElementById('custom-habit-input');
+  const label=inp.value.trim();
+  if(!label){toast('Enter habit name','danger');return;}
+  const id='custom-'+uid();
+  S.habitLibrary.push({id,label,custom:true});
+  save();renderSidebar();
+  inp.value='';
+  toast('Habit added — '+label);
+}
+
+// ═══════════════════════════ MODAL
+let currentModalKey='';
+
+function openModal(y,m,d) {
+  currentModalKey=dk(y,m,d);
+  S.modalDay=currentModalKey;
+  const dname=DAYS_FULL[new Date(y,m,d).getDay()];
+  document.getElementById('modalTitle').textContent=`${dname}, ${MONTHS[m]} ${d}`;
+  document.getElementById('modalSub').textContent=`${d<=20?'Obligation Period':'Freedom Zone'} · Day ${d} of ${dim(y,m)}`;
+  // reset tabs
+  S.modalTab=S.activePillar;
+  document.querySelectorAll('.mtab').forEach(t=>t.classList.toggle('active',t.dataset.tab===S.modalTab));
+  renderModalContent();
+  document.getElementById('dayOverlay').classList.add('open');
+  document.body.classList.add('locked');
+}
+
+function setModalTab(tab) {
+  S.modalTab=tab;
+  document.querySelectorAll('.mtab').forEach(t=>t.classList.toggle('active',t.dataset.tab===tab));
+  renderModalContent();
+}
+
+function closeModal() {
+  document.getElementById('dayOverlay').classList.remove('open');
+  document.body.classList.remove('locked');
+}
+document.getElementById('dayOverlay').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+function renderModalContent() {
+  const k=currentModalKey;
+  const[ky,km,kd]=k.split('-').map(Number);
+  const earned=dayIncome(k);
+  const mBills=S.bills.filter(b=>b.dueDate===k);
+  const owed=mBills.reduce((s,b)=>s+Number(b.amount),0);
+  const wdata=dayWellness(k);
+  const ldata=dayLifestyle(k);
+  const tab=S.modalTab;
+
+  // LEFT PANEL
+  let leftHTML='';
+  if(tab==='finance'){
+    leftHTML=`
+      <div class="modal-day-kpi"><div class="mdkpi-val">${fmt$(earned)}</div><div class="mdkpi-label">Earned</div></div>
+      <div class="modal-left-stat"><div class="mls-label">Bills Due</div><div class="mls-val danger">${fmt$(owed)}</div></div>
+      <div class="modal-left-stat"><div class="mls-label">Net</div><div class="mls-val ${earned-owed>=0?'gold':'danger'}">${fmt$(earned-owed)}</div></div>
+      <div class="modal-left-stat"><div class="mls-label">Bills Count</div><div class="mls-val">${mBills.length}</div></div>
+      <div class="modal-left-stat"><div class="mls-label">Paid</div><div class="mls-val">${mBills.filter(b=>b.paid).length}/${mBills.length}</div></div>
+    `;
+  } else if(tab==='wellness'){
+    const sl=wdata.sleep||{};const mo=wdata.mood||{};const ex=wdata.exercise||{};
+    const hrs=sleepHours(sl);
+    const hyg=wdata.hygiene||{};
+    const mDone=(hyg.morning?Object.values(hyg.morning).filter(Boolean).length:0);
+    const eDone=(hyg.evening?Object.values(hyg.evening).filter(Boolean).length:0);
+    leftHTML=`
+      <div class="modal-day-kpi"><div class="mdkpi-val">${hrs>0?hrs.toFixed(1)+'h':'—'}</div><div class="mdkpi-label">Sleep</div></div>
+      <div class="modal-left-stat"><div class="mls-label">Mood</div><div class="mls-val ${mo.level>=4?'gold':''}">${mo.level||'—'}/5</div></div>
+      <div class="modal-left-stat"><div class="mls-label">Energy</div><div class="mls-val">${mo.energy||'—'}/5</div></div>
+      <div class="modal-left-stat"><div class="mls-label">Training</div><div class="mls-val">${ex.trained?'Yes — '+ex.duration+'min':'No'}</div></div>
+      <div class="modal-left-stat"><div class="mls-label">AM Routine</div><div class="mls-val">${mDone}/${S.morningRoutine.length}</div></div>
+      <div class="modal-left-stat"><div class="mls-label">PM Routine</div><div class="mls-val">${eDone}/${S.eveningRoutine.length}</div></div>
+    `;
+  } else {
+    const lib=S.habitLibrary||[];
+    const hab=ldata.habits||{};
+    const done=lib.filter(h=>hab[h.id]).length;
+    const learns=ldata.learning||[];
+    const learntMins=learns.reduce((s,l)=>s+Number(l.duration||0),0);
+    leftHTML=`
+      <div class="modal-day-kpi"><div class="mdkpi-val">${done}/${lib.length}</div><div class="mdkpi-label">Habits Done</div></div>
+      <div class="modal-left-stat"><div class="mls-label">Learning Time</div><div class="mls-val">${learntMins}min</div></div>
+      <div class="modal-left-stat"><div class="mls-label">Reflection</div><div class="mls-val">${ldata.reflection?.highlight?'Written':'—'}</div></div>
+      <div class="modal-left-stat"><div class="mls-label">Habit Rate</div><div class="mls-val ${done/lib.length>=0.7?'gold':''}">${lib.length>0?Math.round(done/lib.length*100):0}%</div></div>
+    `;
+  }
+  document.getElementById('modalLeft').innerHTML=leftHTML;
+
+  // RIGHT PANEL
+  let rightHTML='';
+  if(tab==='finance') rightHTML=buildModalFinance(k,earned,mBills);
+  else if(tab==='wellness') rightHTML=buildModalWellness(k,wdata);
+  else rightHTML=buildModalLifestyle(k,ldata);
+  document.getElementById('modalRight').innerHTML=rightHTML;
+}
+
+function buildModalFinance(k,earned,mBills) {
+  const incEntries=S.income[k]||[];
+  const catIcons={vehicle:'◈',fuel:'◈',insurance:'◈',housing:'◈',utilities:'◈',food:'◈',phone:'◈',savings:'◈',debt:'◈',other:'◈'};
+  return `
+    <div class="modal-section">
+      <div class="modal-stitle">INCOME ENTRIES <span class="gold">${fmt$(earned)}</span></div>
+      ${incEntries.length===0?'<div class="empty-state">No income logged</div>':incEntries.map((e,i)=>`
+        <div class="stat-row">
+          <span class="stat-label">${e.notes||'Delivery income'}</span>
+          <span class="stat-val gold">${fmt$(e.amount)}</span>
+          <button class="bi-act del" onclick="removeIncome('${k}',${i})">✕</button>
+        </div>
+      `).join('')}
+      <div class="field-row" style="margin-top:14px;">
+        <div class="field-group">
+          <label class="field-label">Amount</label>
+          <input type="number" class="field-input" id="m-inc-amt" placeholder="0.00" step="0.01">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Notes</label>
+          <input type="text" class="field-input" id="m-inc-notes" placeholder="Source / shift">
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="modalAddIncome('${k}')">+ Add Income Entry</button>
+    </div>
+    <div class="modal-section">
+      <div class="modal-stitle">BILLS DUE THIS DAY <span class="gold">${fmt$(mBills.reduce((s,b)=>s+Number(b.amount),0))}</span></div>
+      ${mBills.length===0?'<div class="empty-state">No bills due on this date</div>':mBills.map(b=>{
+        const overdue=!b.paid&&isPast(k);
+        return `<div class="stat-row">
+          <div style="width:6px;height:6px;background:${b.paid?'var(--success)':overdue?'var(--danger)':'var(--text3)'};margin-right:10px;flex-shrink:0;"></div>
+          <span class="stat-label" style="flex:1;">${b.name}</span>
+          <span style="font-family:var(--m);font-size:9px;color:var(--text3);margin-right:10px;">${b.category}</span>
+          <span class="stat-val" style="color:${b.paid?'var(--success)':overdue?'var(--danger)':'var(--text)'}">${fmt$(b.amount)}</span>
+          <button class="bi-act" onclick="togglePaidModal('${b.id}')">${b.paid?'↩':'✓'}</button>
+          <button class="bi-act del" onclick="deleteBillModal('${b.id}')">✕</button>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="modal-section">
+      <div class="modal-stitle">DAY NOTES</div>
+      <textarea class="field-input" id="m-day-notes" rows="3" style="height:auto;resize:vertical;" placeholder="Any financial notes for this day...">${S.wellness[k]?.dayNote||''}</textarea>
+      <button class="btn btn-ghost btn-sm" style="margin-top:8px;" onclick="saveDayNote('${k}')">Save Notes</button>
+    </div>
+  `;
+}
+
+function buildModalWellness(k,w) {
+  const sl=w.sleep||{};const nu=w.nutrition||{};const ex=w.exercise||{};
+  const mo=w.mood||{};const hyg=w.hygiene||{};const body=w.body||{};
+  const morn=hyg.morning||{};const eve=hyg.evening||{};
+  const water=nu.water||0;
+  return `
+    <div class="modal-section">
+      <div class="modal-stitle">SLEEP LOG</div>
+      <div class="field-row">
+        <div class="field-group"><label class="field-label">Bedtime</label><input type="time" class="field-input" value="${sl.bedtime||''}" onchange="wSet('${k}','sleep','bedtime',this.value)"></div>
+        <div class="field-group"><label class="field-label">Wake Time</label><input type="time" class="field-input" value="${sl.wakeTime||''}" onchange="wSet('${k}','sleep','wakeTime',this.value)"></div>
+      </div>
+      <div class="field-group"><label class="field-label">Quality (1-5)</label>
+        <div class="rating-row" id="m-sleepQ">${[1,2,3,4,5].map(n=>`<button class="rating-btn ${sl.quality>=n?'on':''}" onclick="wSetRating('${k}','sleep','quality',${n},'m-sleepQ')">${n}</button>`).join('')}</div>
+      </div>
+      <div class="field-group"><label class="field-label">Notes</label><input type="text" class="field-input" value="${sl.notes||''}" placeholder="Dreams, disturbances..." onchange="wSet('${k}','sleep','notes',this.value)"></div>
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-stitle">NUTRITION</div>
+      <div class="field-group"><label class="field-label">Water Intake (glasses)</label>
+        <div class="water-track">${Array.from({length:S.config.waterTarget||8},(_,i)=>`<div class="water-drop ${i<water?'full':''}" onclick="wSet('${k}','nutrition','water',${i<water?i:i+1})">◈</div>`).join('')}</div>
+      </div>
+      <div class="field-group"><label class="field-label">Meals (describe briefly)</label>
+        <input type="text" class="field-input" value="${nu.meals||''}" placeholder="Breakfast, lunch, dinner..." onchange="wSet('${k}','nutrition','meals',this.value)">
+      </div>
+      <div class="field-row">
+        <div class="field-group"><label class="field-label">Est. Calories</label><input type="number" class="field-input" value="${nu.calories||''}" placeholder="2000" onchange="wSet('${k}','nutrition','calories',+this.value)"></div>
+        <div class="field-group"><label class="field-label">Protein (g)</label><input type="number" class="field-input" value="${nu.protein||''}" placeholder="150" onchange="wSet('${k}','nutrition','protein',+this.value)"></div>
+      </div>
+      <div class="toggle-row" onclick="wToggle('${k}','nutrition','supplements')">
+        <span class="toggle-label">Supplements taken</span>
+        <div class="toggle-box ${nu.supplements?'on':''}"></div>
+      </div>
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-stitle">EXERCISE</div>
+      <div class="toggle-row" onclick="wToggle('${k}','exercise','trained');setTimeout(()=>renderModalContent(),50)">
+        <span class="toggle-label">Trained today</span>
+        <div class="toggle-box ${ex.trained?'on':''}"></div>
+      </div>
+      ${ex.trained?`
+        <div class="field-row" style="margin-top:12px;">
+          <div class="field-group"><label class="field-label">Type</label>
+            <select class="field-input" onchange="wSet('${k}','exercise','type',this.value)">
+              ${['Strength','Cardio','Yoga','HIIT','Sport','Walk','Cycling','Swimming','Other'].map(t=>`<option value="${t.toLowerCase()}" ${ex.type===t.toLowerCase()?'selected':''}>${t}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field-group"><label class="field-label">Duration (min)</label><input type="number" class="field-input" value="${ex.duration||''}" placeholder="60" onchange="wSet('${k}','exercise','duration',+this.value)"></div>
+        </div>
+        <div class="field-group"><label class="field-label">Intensity</label>
+          <div class="rating-row" id="m-exInt">${[1,2,3,4,5].map(n=>`<button class="rating-btn ${ex.intensity>=n?'on':''}" onclick="wSetRating('${k}','exercise','intensity',${n},'m-exInt')">${n}</button>`).join('')}</div>
+        </div>
+        <div class="field-group"><label class="field-label">Focus / Notes</label><input type="text" class="field-input" value="${ex.notes||''}" placeholder="Muscle groups, activities..." onchange="wSet('${k}','exercise','notes',this.value)"></div>
+      `:''}
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-stitle">MORNING RITUAL — ${Object.values(morn).filter(Boolean).length}/${S.morningRoutine.length} complete</div>
+      ${S.morningRoutine.map(r=>`
+        <div class="hygiene-item ${morn[r.id]?'done':''}" onclick="wHygiene('${k}','morning','${r.id}')">
+          <div class="hi-box">${morn[r.id]?'✓':''}</div>
+          <span class="hi-label">${r.label}</span>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-stitle">EVENING RITUAL — ${Object.values(eve).filter(Boolean).length}/${S.eveningRoutine.length} complete</div>
+      ${S.eveningRoutine.map(r=>`
+        <div class="hygiene-item ${eve[r.id]?'done':''}" onclick="wHygiene('${k}','evening','${r.id}')">
+          <div class="hi-box">${eve[r.id]?'✓':''}</div>
+          <span class="hi-label">${r.label}</span>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-stitle">MOOD & MENTAL STATE</div>
+      <div class="field-group"><label class="field-label">Overall Mood</label>
+        <div class="rating-row" id="m-mood">${[1,2,3,4,5].map(n=>`<button class="rating-btn ${mo.level>=n?'on':''}" onclick="wSetRating('${k}','mood','level',${n},'m-mood')">${n}</button>`).join('')}</div>
+      </div>
+      <div class="field-group"><label class="field-label">Energy</label>
+        <div class="rating-row" id="m-energy">${[1,2,3,4,5].map(n=>`<button class="rating-btn ${mo.energy>=n?'on':''}" onclick="wSetRating('${k}','mood','energy',${n},'m-energy')">${n}</button>`).join('')}</div>
+      </div>
+      <div class="field-group"><label class="field-label">Stress</label>
+        <div class="rating-row" id="m-stress">${[1,2,3,4,5].map(n=>`<button class="rating-btn ${mo.stress>=n?'on':''}" onclick="wSetRating('${k}','mood','stress',${n},'m-stress')">${n}</button>`).join('')}</div>
+      </div>
+      <div class="toggle-row" onclick="wToggle('${k}','mood','meditation');setTimeout(()=>renderModalContent(),50)">
+        <span class="toggle-label">Meditated</span>
+        <div class="toggle-box ${mo.meditation?'on':''}"></div>
+      </div>
+      ${mo.meditation?`<div class="field-group" style="margin-top:10px;"><label class="field-label">Minutes</label><input type="number" class="field-input" value="${mo.meditationMin||''}" placeholder="10" onchange="wSet('${k}','mood','meditationMin',+this.value)"></div>`:''}
+      <div class="field-group" style="margin-top:12px;"><label class="field-label">Mental Notes</label><input type="text" class="field-input" value="${mo.notes||''}" placeholder="How are you feeling..." onchange="wSet('${k}','mood','notes',this.value)"></div>
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-stitle">BODY METRICS</div>
+      <div class="field-row">
+        <div class="field-group"><label class="field-label">Weight (lbs/kg)</label><input type="number" class="field-input" value="${body.weight||''}" step="0.1" placeholder="175" onchange="wSet('${k}','body','weight',+this.value)"></div>
+        <div class="field-group"><label class="field-label">Notes</label><input type="text" class="field-input" value="${body.notes||''}" placeholder="Measurements, etc." onchange="wSet('${k}','body','notes',this.value)"></div>
+      </div>
+    </div>
+  `;
+}
+
+function buildModalLifestyle(k,ld) {
+  const lib=S.habitLibrary||[];
+  const hab=ld.habits||{};
+  const learns=ld.learning||[];
+  const ref=ld.reflection||{};
+  const soc=ld.social||{};
+  const env=ld.environment||{};
+
+  return `
+    <div class="modal-section">
+      <div class="modal-stitle">HABIT EXECUTION — ${lib.filter(h=>hab[h.id]).length}/${lib.length}</div>
+      ${lib.map(h=>`
+        <div class="habit-item ${hab[h.id]?'done':''}" onclick="toggleHabitModal('${k}','${h.id}')">
+          <div class="habit-check">${hab[h.id]?'✓':''}</div>
+          <span class="habit-label">${h.label}</span>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-stitle">LEARNING LOG — ${learns.reduce((s,l)=>s+Number(l.duration||0),0)}min</div>
+      ${learns.length===0?'<div class="empty-state">No learning sessions logged</div>':learns.map((l,i)=>`
+        <div class="learn-entry">
+          <div class="learn-subject">${l.subject}</div>
+          <div class="learn-meta">${l.medium} · ${l.duration}min${l.insight?' · "'+l.insight+'"':''}</div>
+        </div>
+      `).join('')}
+      <div class="field-row" style="margin-top:14px;">
+        <div class="field-group"><label class="field-label">Subject</label><input type="text" class="field-input" id="ml-subj" placeholder="Topic..."></div>
+        <div class="field-group"><label class="field-label">Duration (min)</label><input type="number" class="field-input" id="ml-dur" placeholder="30"></div>
+      </div>
+      <div class="field-group"><label class="field-label">Key Insight</label><input type="text" class="field-input" id="ml-insight" placeholder="What you learned..."></div>
+      <button class="btn btn-ghost btn-sm" onclick="modalAddLearning('${k}')">+ Log Session</button>
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-stitle">REFLECTION & GROWTH</div>
+      <div class="field-group"><label class="field-label">Today's Highlight</label><input type="text" class="field-input" value="${ref.highlight||''}" placeholder="Best moment or achievement..." onchange="lSet('${k}','reflection','highlight',this.value)"></div>
+      <div class="field-group"><label class="field-label">Area for Improvement</label><input type="text" class="field-input" value="${ref.improvement||''}" placeholder="What could be better..." onchange="lSet('${k}','reflection','improvement',this.value)"></div>
+      <div class="field-group"><label class="field-label">Gratitude 1</label><input type="text" class="field-input" value="${(ref.gratitude||[])[0]||''}" placeholder="I am grateful for..." onchange="lSetArr('${k}','reflection','gratitude',0,this.value)"></div>
+      <div class="field-group"><label class="field-label">Gratitude 2</label><input type="text" class="field-input" value="${(ref.gratitude||[])[1]||''}" placeholder="I am grateful for..." onchange="lSetArr('${k}','reflection','gratitude',1,this.value)"></div>
+      <div class="field-group"><label class="field-label">Gratitude 3</label><input type="text" class="field-input" value="${(ref.gratitude||[])[2]||''}" placeholder="I am grateful for..." onchange="lSetArr('${k}','reflection','gratitude',2,this.value)"></div>
+    </div>
+
+    <div class="modal-section">
+      <div class="modal-stitle">SOCIAL & ENVIRONMENT</div>
+      <div class="field-group"><label class="field-label">Social Quality (1-5)</label>
+        <div class="rating-row" id="m-soc">${[1,2,3,4,5].map(n=>`<button class="rating-btn ${soc.quality>=n?'on':''}" onclick="lSetRating('${k}','social','quality',${n},'m-soc')">${n}</button>`).join('')}</div>
+      </div>
+      <div class="toggle-row" onclick="lToggle('${k}','social','meaningful')">
+        <span class="toggle-label">Meaningful connection today</span>
+        <div class="toggle-box ${soc.meaningful?'on':''}"></div>
+      </div>
+      <div class="field-group" style="margin-top:12px;"><label class="field-label">Social Notes</label><input type="text" class="field-input" value="${soc.notes||''}" placeholder="Who you connected with..." onchange="lSet('${k}','social','notes',this.value)"></div>
+      <div class="field-group"><label class="field-label">Environment / Tidiness (1-5)</label>
+        <div class="rating-row" id="m-env">${[1,2,3,4,5].map(n=>`<button class="rating-btn ${env.tidiness>=n?'on':''}" onclick="lSetRating('${k}','environment','tidiness',${n},'m-env')">${n}</button>`).join('')}</div>
+      </div>
+    </div>
+  `;
+}
+
+// Wellness helpers
+function wSet(k,sec,field,val){const w=ensureWellness(k);if(!w[sec])w[sec]={};w[sec][field]=val;save();renderKPI();}
+function wToggle(k,sec,field){const w=ensureWellness(k);if(!w[sec])w[sec]={};w[sec][field]=!w[sec][field];save();renderCalendar();renderKPI();}
+function wSetRating(k,sec,field,val,rid){wSet(k,sec,field,val);const row=document.getElementById(rid);if(row)row.querySelectorAll('.rating-btn').forEach((b,i)=>b.classList.toggle('on',(i+1)<=val));}
+function wHygiene(k,period,id){const w=ensureWellness(k);if(!w.hygiene)w.hygiene={};if(!w.hygiene[period])w.hygiene[period]={};w.hygiene[period][id]=!w.hygiene[period][id];save();renderModalContent();renderCalendar();}
+// Lifestyle helpers
+function lSet(k,sec,field,val){const l=ensureLifestyle(k);if(!l[sec])l[sec]={};l[sec][field]=val;save();}
+function lSetArr(k,sec,field,idx,val){const l=ensureLifestyle(k);if(!l[sec])l[sec]={};if(!l[sec][field])l[sec][field]=[];l[sec][field][idx]=val;save();}
+function lSetRating(k,sec,field,val,rid){lSet(k,sec,field,val);const row=document.getElementById(rid);if(row)row.querySelectorAll('.rating-btn').forEach((b,i)=>b.classList.toggle('on',(i+1)<=val));}
+function lToggle(k,sec,field){const l=ensureLifestyle(k);if(!l[sec])l[sec]={};l[sec][field]=!l[sec][field];save();renderModalContent();}
+function toggleHabitModal(k,hid){const l=ensureLifestyle(k);if(!l.habits)l.habits={};l.habits[hid]=!l.habits[hid];save();renderModalContent();renderCalendar();renderKPI();}
+function togglePaidModal(id){togglePaid(id);renderModalContent();}
+function deleteBillModal(id){deleteBill(id);renderModalContent();}
+function modalAddIncome(k){
+  const amt=parseFloat(document.getElementById('m-inc-amt').value);
+  const notes=document.getElementById('m-inc-notes').value;
+  if(isNaN(amt)||amt<=0){toast('Enter valid amount','danger');return;}
+  if(!S.income[k])S.income[k]=[];
+  S.income[k].push({amount:amt,notes,id:uid()});
+  save();renderModalContent();renderCalendar();renderKPI();renderFreedom();renderWeeklyChart();
+  document.getElementById('m-inc-amt').value='';document.getElementById('m-inc-notes').value='';
+  toast(fmt$(amt)+' logged');
+}
+function removeIncome(k,idx){if(!S.income[k])return;S.income[k].splice(idx,1);if(S.income[k].length===0)delete S.income[k];save();renderModalContent();renderCalendar();renderKPI();renderFreedom();renderWeeklyChart();}
+function modalAddLearning(k){
+  const subj=document.getElementById('ml-subj').value.trim();
+  const dur=parseInt(document.getElementById('ml-dur').value)||0;
+  const insight=document.getElementById('ml-insight').value.trim();
+  if(!subj)return;
+  const l=ensureLifestyle(k);
+  if(!l.learning)l.learning=[];
+  l.learning.push({id:uid(),subject:subj,medium:'Other',duration:dur,insight});
+  save();renderModalContent();renderKPI();
+  document.getElementById('ml-subj').value='';document.getElementById('ml-dur').value='';document.getElementById('ml-insight').value='';
+  toast('Learning logged — '+subj);
+}
+function saveDayNote(k){save();toast('Notes saved');}
+
+// ═══════════════════════════ ANALYTICS
+function openAnalytics() {
+  buildAnalytics();
+  document.getElementById('analyticsOverlay').classList.add('open');
+  document.body.classList.add('locked');
+}
+function closeAnalytics() {
+  document.getElementById('analyticsOverlay').classList.remove('open');
+  document.body.classList.remove('locked');
+}
+
+function buildAnalytics() {
+  const {cy,cm}=S;const p=S.activePillar;
+  const pfx=monthPrefix(cy,cm);const days=dim(cy,cm);const t=today();
+  document.getElementById('analyticsTitleText').textContent=
+    p==='finance'?'Financial Intelligence':p==='wellness'?'Wellness Analytics':'Lifestyle Analytics';
+  document.getElementById('analyticsSubText').textContent=`${MONTHS[cm]} ${cy} — Deep performance data`;
+
+  const body=document.getElementById('analyticsBody');
+  if(p==='finance') body.innerHTML=buildFinanceAnalytics(cy,cm,pfx,days,t);
+  else if(p==='wellness') body.innerHTML=buildWellnessAnalytics(cy,cm,pfx,days,t);
+  else body.innerHTML=buildLifestyleAnalytics(cy,cm,pfx,days,t);
+}
+
+function buildFinanceAnalytics(cy,cm,pfx,days,t) {
+  const vals=[];let totalInc=0,dw=0,bestDay=0,bestDayN=0;
+  for(let d=1;d<=days;d++){
+    const k=dk(cy,cm,d);const v=dayIncome(k);
+    vals.push(v);totalInc+=v;if(v>0)dw++;if(v>bestDay){bestDay=v;bestDayN=d;}
+  }
+  const maxV=Math.max(...vals,1);
+  const mBills=getMonthBills(cy,cm);
+  const totalBills=mBills.reduce((s,b)=>s+Number(b.amount),0);
+  const paidBills=mBills.filter(b=>b.paid).reduce((s,b)=>s+Number(b.amount),0);
+  const net=totalInc-totalBills;
+  const avgDay=dw>0?totalInc/dw:0;
+  const goal=S.config.monthlyIncomeGoal||4000;
+
+  // Category breakdown
+  const cats={};mBills.forEach(b=>{if(!cats[b.category])cats[b.category]=0;cats[b.category]+=Number(b.amount);});
+  const catEntries=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+
+  const bars=vals.map((v,i)=>{const h=Math.max(1,(v/maxV)*100);return `<div style="flex:1;height:${h}%;background:${v>0?'var(--text3)':'var(--s3)'};min-height:2px;position:relative;" title="Day ${i+1}: ${fmt$(v)}"></div>`;}).join('');
+
+  return `
+    <div class="analytics-card">
+      <div class="ac-title">TOTAL INCOME</div>
+      <div class="ac-value gold">${fmt$(totalInc)}</div>
+      <div class="ac-sub">Goal: ${fmt$(goal)} · ${dw} active days</div>
+      <div class="bar-chart" style="margin-top:14px;">${bars}</div>
+    </div>
+    <div class="analytics-card">
+      <div class="ac-title">NET POSITION</div>
+      <div class="ac-value ${net>=0?'gold':''}" style="${net<0?'color:var(--danger)':''}'">${fmt$(net)}</div>
+      <div class="ac-sub">${net>=0?'Surplus — allocate wisely':'Deficit — increase output or reduce bills'}</div>
+      <div class="divider" style="margin:14px 0;"></div>
+      <div class="stat-row"><span class="stat-label">Income</span><span class="stat-val success">${fmt$(totalInc)}</span></div>
+      <div class="stat-row"><span class="stat-label">Obligations</span><span class="stat-val danger">${fmt$(totalBills)}</span></div>
+      <div class="stat-row"><span class="stat-label">Cleared</span><span class="stat-val">${fmt$(paidBills)}</span></div>
+    </div>
+    <div class="analytics-card">
+      <div class="ac-title">DAILY AVERAGES</div>
+      <div class="ac-value">${fmt$(avgDay)}</div>
+      <div class="ac-sub">per active day</div>
+      <div class="divider" style="margin:14px 0;"></div>
+      <div class="stat-row"><span class="stat-label">Best Day</span><span class="stat-val gold">${fmt$(bestDay)} (Day ${bestDayN})</span></div>
+      <div class="stat-row"><span class="stat-label">Bill Burn Rate</span><span class="stat-val">${fmt$(totalBills/days)}/day</span></div>
+      <div class="stat-row"><span class="stat-label">Days to Clear</span><span class="stat-val">${avgDay>0&&totalBills>paidBills?Math.ceil((totalBills-paidBills)/avgDay)+'d':'—'}</span></div>
+    </div>
+    <div class="analytics-card">
+      <div class="ac-title">OBLIGATION BREAKDOWN</div>
+      ${catEntries.slice(0,6).map(([cat,amt])=>{
+        const pct=Math.round(amt/Math.max(totalBills,1)*100);
+        const paid=mBills.filter(b=>b.category===cat&&b.paid).reduce((s,b)=>s+Number(b.amount),0);
+        return `<div style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px;">
+            <span style="color:var(--text2);text-transform:capitalize;">${cat}</span>
+            <span style="font-family:var(--m);color:var(--gold);">${fmt$(amt)}</span>
+          </div>
+          <div style="height:1px;background:var(--s3);">
+            <div style="height:100%;width:${Math.min(100,paid/Math.max(amt,1)*100)}%;background:var(--success);"></div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="analytics-card">
+      <div class="ac-title">OBLIGATION CLEARANCE</div>
+      <div class="ac-value">${totalBills>0?(paidBills/totalBills*100).toFixed(0)+'%':' —'}</div>
+      <div class="ac-sub">${mBills.filter(b=>b.paid).length} of ${mBills.length} bills paid</div>
+      <div class="divider" style="margin:14px 0;"></div>
+      ${mBills.filter(b=>!b.paid&&isPast(b.dueDate)).length>0?`<div style="color:var(--danger);font-family:var(--m);font-size:9px;letter-spacing:1px;margin-bottom:8px;">⚑ ${mBills.filter(b=>!b.paid&&isPast(b.dueDate)).length} OVERDUE BILLS</div>`:''}
+      ${mBills.sort((a,b)=>a.dueDate>b.dueDate?1:-1).slice(0,5).map(b=>`
+        <div class="stat-row">
+          <span class="stat-label" style="text-transform:capitalize;">${b.name}</span>
+          <span class="stat-val" style="color:${b.paid?'var(--success)':isPast(b.dueDate)?'var(--danger)':'var(--text)'}">${fmt$(b.amount)}</span>
+        </div>
+      `).join('')}
+    </div>
+    <div class="analytics-card">
+      <div class="ac-title">INCOME PROJECTION</div>
+      <div class="ac-value">${fmt$(avgDay*days)}</div>
+      <div class="ac-sub">at current avg of ${fmt$(avgDay)}/day</div>
+      <div class="divider" style="margin:14px 0;"></div>
+      <div class="stat-row"><span class="stat-label">vs. Goal</span><span class="stat-val ${avgDay*days>=goal?'success':'danger'}">${fmt$(avgDay*days-goal)}</span></div>
+      <div class="stat-row"><span class="stat-label">Coverage Ratio</span><span class="stat-val">${totalBills>0?((totalInc/totalBills)*100).toFixed(0)+'%':'—'}</span></div>
+      <div class="stat-row"><span class="stat-label">Savings Rate</span><span class="stat-val gold">${totalInc>0?Math.max(0,(net/totalInc)*100).toFixed(1)+'%':'—'}</span></div>
+    </div>
+  `;
+}
+
+function buildWellnessAnalytics(cy,cm,pfx,days,t) {
+  const data=[];let totalSleep=0,sd=0,trainD=0,meditD=0,moodSum=0,moodD=0,waterSum=0,waterD=0;
+  for(let d=1;d<=days;d++){
+    const k=dk(cy,cm,d);const w=dayWellness(k);
+    const hrs=sleepHours(w.sleep||{});
+    const mood=(w.mood||{}).level||0;
+    const water=(w.nutrition||{}).water||0;
+    if(hrs>0){totalSleep+=hrs;sd++;}
+    if(w.exercise&&w.exercise.trained)trainD++;
+    if(w.mood&&w.mood.meditation)meditD++;
+    if(mood>0){moodSum+=mood;moodD++;}
+    if(water>0){waterSum+=water;waterD++;}
+    data.push({d,hrs,mood,water,trained:!!(w.exercise&&w.exercise.trained)});
+  }
+  const avgSleep=sd>0?totalSleep/sd:0;const avgMood=moodD>0?moodSum/moodD:0;const avgWater=waterD>0?waterSum/waterD:0;
+  const maxSleep=Math.max(...data.map(x=>x.hrs),1);
+  const sleepBars=data.map(x=>{const h=Math.max(1,(x.hrs/maxSleep)*100);return `<div style="flex:1;height:${h}%;background:${x.hrs>0?(x.hrs>=S.config.sleepTarget?'var(--success)':'var(--text3)'):'var(--s3)'};min-height:2px;" title="Day ${x.d}: ${x.hrs.toFixed(1)}h"></div>`;}).join('');
+  const moodBars=data.map(x=>{const h=Math.max(1,(x.mood/5)*100);return `<div style="flex:1;height:${h}%;background:${x.mood>0?(x.mood>=4?'var(--gold)':'var(--text3)'):'var(--s3)'};min-height:2px;" title="Day ${x.d}: ${x.mood}/5"></div>`;}).join('');
+
+  // Morning routine completion
+  let mrTotal=0,mrDone=0;
+  for(let d=1;d<=days;d++){
+    const w=dayWellness(dk(cy,cm,d));const hyg=(w.hygiene||{}).morning||{};
+    S.morningRoutine.forEach(r=>{mrTotal++;if(hyg[r.id])mrDone++;});
+  }
+
+  return `
+    <div class="analytics-card">
+      <div class="ac-title">SLEEP QUALITY</div>
+      <div class="ac-value ${avgSleep>=S.config.sleepTarget?'gold':''}" ${avgSleep<S.config.sleepTarget?'style="color:var(--danger)"':''}>${avgSleep.toFixed(1)}h</div>
+      <div class="ac-sub">avg · target ${S.config.sleepTarget}h · ${sd} nights logged</div>
+      <div class="bar-chart" style="margin-top:14px;">${sleepBars}</div>
+    </div>
+    <div class="analytics-card">
+      <div class="ac-title">MOOD TREND</div>
+      <div class="ac-value ${avgMood>=3.5?'gold':''}">${avgMood.toFixed(1)}/5</div>
+      <div class="ac-sub">average mood · ${moodD} days</div>
+      <div class="bar-chart" style="margin-top:14px;">${moodBars}</div>
+    </div>
+    <div class="analytics-card">
+      <div class="ac-title">PHYSICAL TRAINING</div>
+      <div class="ac-value">${trainD}</div>
+      <div class="ac-sub">training days this month</div>
+      <div class="divider" style="margin:14px 0;"></div>
+      <div class="stat-row"><span class="stat-label">Frequency</span><span class="stat-val">${(trainD/days*7).toFixed(1)}x per week</span></div>
+      <div class="stat-row"><span class="stat-label">Target</span><span class="stat-val gold">${S.config.exerciseDaysPerWeek}x per week</span></div>
+      <div class="stat-row"><span class="stat-label">Pace</span><span class="stat-val ${trainD/days*7>=S.config.exerciseDaysPerWeek?'success':'danger'}">${trainD/days*7>=S.config.exerciseDaysPerWeek?'On Target':'Below Target'}</span></div>
+    </div>
+    <div class="analytics-card">
+      <div class="ac-title">HYDRATION</div>
+      <div class="ac-value">${avgWater.toFixed(1)}</div>
+      <div class="ac-sub">avg glasses · target ${S.config.waterTarget}</div>
+      <div class="divider" style="margin:14px 0;"></div>
+      <div class="stat-row"><span class="stat-label">Days Logged</span><span class="stat-val">${waterD}</span></div>
+      <div class="stat-row"><span class="stat-label">On Target Days</span><span class="stat-val success">${data.filter(x=>x.water>=S.config.waterTarget).length}</span></div>
+    </div>
+    <div class="analytics-card">
+      <div class="ac-title">MORNING RITUAL</div>
+      <div class="ac-value">${mrTotal>0?(mrDone/mrTotal*100).toFixed(0):0}%</div>
+      <div class="ac-sub">ritual completion rate</div>
+      <div class="divider" style="margin:14px 0;"></div>
+      ${S.morningRoutine.map(r=>{
+        let done=0,total=0;
+        for(let d=1;d<=days;d++){const w=dayWellness(dk(cy,cm,d));const m=(w.hygiene||{}).morning||{};total++;if(m[r.id])done++;}
+        const pct=total>0?Math.round(done/total*100):0;
+        return `<div style="margin-bottom:8px;"><div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:3px;"><span style="color:var(--text2);">${r.label}</span><span style="font-family:var(--m);color:${pct>=70?'var(--gold)':'var(--text3)'};">${pct}%</span></div><div style="height:1px;background:var(--s3);"><div style="height:100%;width:${pct}%;background:${pct>=70?'var(--gold)':'var(--text3)'};"></div></div></div>`;
+      }).join('')}
+    </div>
+    <div class="analytics-card">
+      <div class="ac-title">MEDITATION</div>
+      <div class="ac-value">${meditD}</div>
+      <div class="ac-sub">sessions this month</div>
+      <div class="divider" style="margin:14px 0;"></div>
+      <div class="stat-row"><span class="stat-label">Per Week</span><span class="stat-val">${(meditD/days*7).toFixed(1)}x</span></div>
+      <div class="stat-row"><span class="stat-label">Coverage</span><span class="stat-val">${days>0?(meditD/days*100).toFixed(0):0}% of days</span></div>
+    </div>
+  `;
+}
+
+function buildLifestyleAnalytics(cy,cm,pfx,days,t) {
+  const lib=S.habitLibrary||[];
+  const learnData=[];let totalLearnMin=0;
+  let refDays=0;
+  for(let d=1;d<=days;d++){
+    const k=dk(cy,cm,d);const ld=dayLifestyle(k);
+    if(ld.learning){ld.learning.forEach(l=>{totalLearnMin+=Number(l.duration||0);learnData.push(l);});}
+    if(ld.reflection&&(ld.reflection.highlight||ld.reflection.gratitude))refDays++;
+  }
+
+  // Per-habit stats
+  const habitStats=lib.map(h=>{
+    let done=0,streak=0,computing=true;
+    for(let d=days;d>=1;d--){
+      const k=dk(cy,cm,d);const ld=dayLifestyle(k);
+      if(ld.habits&&ld.habits[h.id])done++;
+      if(computing){if(ld.habits&&ld.habits[h.id])streak++;else computing=false;}
+    }
+    return{...h,done,streak,pct:Math.round(done/days*100)};
+  }).sort((a,b)=>b.pct-a.pct);
+
+  return `
+    <div class="analytics-2col">
+      <div class="ac-title">HABIT PERFORMANCE — ${MONTHS[cm]} ${cy}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 24px;">
+        ${habitStats.map(h=>`
+          <div style="padding:10px 0;border-bottom:1px solid var(--border);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+              <span style="font-size:11px;color:var(--text2);">${h.label}</span>
+              <div style="display:flex;gap:10px;align-items:center;">
+                <span style="font-family:var(--m);font-size:9px;color:var(--text3);">${h.streak>0?h.streak+'d streak':''}</span>
+                <span style="font-family:var(--m);font-size:11px;color:${h.pct>=70?'var(--gold)':h.pct>=40?'var(--text)':'var(--text3)'};">${h.pct}%</span>
+              </div>
+            </div>
+            <div style="height:1px;background:var(--s3);"><div style="height:100%;width:${h.pct}%;background:${h.pct>=70?'var(--gold)':'var(--text3)'};transition:width 0.4s;"></div></div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div class="analytics-card">
+      <div class="ac-title">LEARNING INVESTMENT</div>
+      <div class="ac-value gold">${Math.floor(totalLearnMin/60)}h ${totalLearnMin%60}m</div>
+      <div class="ac-sub">total learning time this month</div>
+      <div class="divider" style="margin:14px 0;"></div>
+      ${learnData.slice(0,6).map(l=>`
+        <div class="stat-row">
+          <span class="stat-label">${l.subject}</span>
+          <span class="stat-val">${l.duration}min</span>
+        </div>
+      `).join('')}
+    </div>
+    <div class="analytics-card">
+      <div class="ac-title">GOALS PROGRESS</div>
+      <div class="ac-value">${S.goals.length}</div>
+      <div class="ac-sub">active goals being tracked</div>
+      <div class="divider" style="margin:14px 0;"></div>
+      ${S.goals.length===0?'<div class="empty-state">No goals defined</div>':S.goals.map(g=>{
+        const pct=Math.min(100,Math.round((g.current||0)/Math.max(g.target,1)*100));
+        return `<div style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+            <span style="font-size:12px;">${g.title}</span>
+            <span style="font-family:var(--m);font-size:10px;color:var(--gold);">${pct}%</span>
+          </div>
+          <div style="height:1px;background:var(--s3);">
+            <div style="height:100%;width:${pct}%;background:var(--gold);"></div>
+          </div>
+          <div style="font-family:var(--m);font-size:9px;color:var(--text3);margin-top:2px;">${g.current||0} / ${g.target} ${g.unit}</div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="analytics-card">
+      <div class="ac-title">REFLECTION CONSISTENCY</div>
+      <div class="ac-value">${refDays}</div>
+      <div class="ac-sub">reflection days this month</div>
+      <div class="divider" style="margin:14px 0;"></div>
+      <div class="stat-row"><span class="stat-label">Coverage</span><span class="stat-val">${days>0?(refDays/days*100).toFixed(0):0}%</span></div>
+      <div class="stat-row"><span class="stat-label">Consistency</span><span class="stat-val ${refDays/days>=0.7?'gold':''}">${refDays/days>=0.7?'Excellent':refDays/days>=0.4?'Building':'Needs Work'}</span></div>
+    </div>
+  `;
+}
+
+// ═══════════════════════════ TOAST
+function toast(msg, type='gold') {
+  const el=document.getElementById('toast');
+  el.textContent=msg;
+  el.className=`toast ${type==='danger'?'danger-toast':'gold-toast'}`;
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2600);
+}
+
+// ═══════════════════════════ INIT
+load();
+render();
+</script>
+</body>
+</html>
